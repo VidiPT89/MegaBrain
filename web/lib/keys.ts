@@ -1,13 +1,17 @@
-import { sql } from "./db";
 import { decryptSecret } from "./crypto";
+import { sql } from "./db";
+import type { Provider } from "./models";
 
-export type Provider = "openai" | "anthropic" | "gemini" | "groq";
-
-export async function getUserApiKey(userId: string, provider: Provider): Promise<string | null> {
-  const db = sql();
-  const rows = (await db`
-    SELECT encrypted_key FROM api_keys WHERE user_id = ${userId} AND provider = ${provider}
-  `) as { encrypted_key: string }[];
-  if (rows.length === 0) return null;
-  return decryptSecret(rows[0].encrypted_key);
+/** Chaves guardadas do utilizador, já decifradas. As que não se conseguem ler são ignoradas. */
+export async function getUserApiKeys(userId: string): Promise<Partial<Record<Provider, string>>> {
+  const rows = (await sql()`SELECT provider, encrypted_key FROM api_keys WHERE user_id = ${userId}`) as {
+    provider: Provider;
+    encrypted_key: string;
+  }[];
+  const keys: Partial<Record<Provider, string>> = {};
+  for (const row of rows) {
+    const key = decryptSecret(row.encrypted_key);
+    if (key) keys[row.provider] = key;
+  }
+  return keys;
 }

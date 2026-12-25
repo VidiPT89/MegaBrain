@@ -1,13 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
+import type { DailyPoint } from "@/lib/requestLog";
 
-interface DailyPoint {
-  day: string;
-  requests: number;
-  cacheHits: number;
-  tokensSaved: number;
-}
 
 const WIDTH = 600;
 const HEIGHT = 140;
@@ -54,6 +49,8 @@ export default function ActivityChart({ points }: { points: DailyPoint[] }) {
           height={HEIGHT}
           preserveAspectRatio="none"
           onMouseLeave={() => setHover(null)}
+          role="img"
+          aria-label={`${points.reduce((n, p) => n + p.requests, 0)} requests and ${points.reduce((n, p) => n + p.cacheHits, 0)} cache hits in the last ${points.length} days`}
         >
           <defs>
             <linearGradient id={`mb-area-${uid}`} x1="0" y1="0" x2="0" y2="1">
@@ -84,7 +81,7 @@ export default function ActivityChart({ points }: { points: DailyPoint[] }) {
           <path
             d={requestsPath.line}
             fill="none"
-            stroke="var(--border)"
+            stroke="var(--muted)"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -151,7 +148,7 @@ export default function ActivityChart({ points }: { points: DailyPoint[] }) {
 
       <div className="flex gap-4 mt-3 text-xs opacity-60">
         <span className="flex items-center gap-1">
-          <span className="inline-block w-2.5 h-2.5 rounded-sm" style={{ background: "var(--border)" }} /> requests
+          <span className="inline-block w-2.5 h-2.5 rounded-sm" style={{ background: "var(--muted)" }} /> requests
         </span>
         <span className="flex items-center gap-1">
           <span className="inline-block w-2.5 h-2.5 rounded-sm" style={{ background: "linear-gradient(90deg, var(--amber), var(--orange))" }} />{" "}

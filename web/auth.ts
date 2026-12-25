@@ -5,7 +5,10 @@ import { sql } from "./lib/db";
 export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
   providers: [GitHub],
+  pages: { signIn: "/" },
   callbacks: {
+    // Usado pelo proxy.ts: sem sessão, as páginas privadas voltam à página inicial.
+    authorized: ({ auth }) => Boolean(auth?.user),
     async jwt({ token, profile }) {
       if (profile) {
         token.userId = String(profile.id);

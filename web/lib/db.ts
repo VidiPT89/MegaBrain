@@ -5,7 +5,7 @@ export function sql() {
   return neon(process.env.DATABASE_URL);
 }
 
-/** Cria as tabelas necessárias se ainda não existirem. Chamar uma vez no arranque/deploy. */
+/** Cria ou atualiza as tabelas. Idempotente: corre em cada deploy (`scripts/migrate.ts`). */
 export async function ensureSchema(): Promise<void> {
   const db = sql();
   await db`
@@ -50,8 +50,27 @@ export async function ensureSchema(): Promise<void> {
       provider_cache_read_tokens INTEGER NOT NULL DEFAULT 0
     )
   `;
-  // Migração para tabelas já existentes de antes deste campo — CREATE TABLE IF NOT EXISTS acima não adiciona colunas a uma tabela já criada.
+  // CREATE TABLE IF NOT EXISTS não acrescenta colunas a tabelas já existentes, daí os ALTER.
   await db`ALTER TABLE usage_stats ADD COLUMN IF NOT EXISTS provider_cache_read_tokens INTEGER NOT NULL DEFAULT 0`;
+  await db`ALTER TABLE usage_stats ADD COLUMN IF NOT EXISTS cost_saved_usd DOUBLE PRECISION NOT NULL DEFAULT 0`;
+  await db`ALTER TABLE cache_entries ADD COLUMN IF NOT EXISTS cache_key TEXT`;
+  await db`ALTER TABLE cache_entries ADD COLUMN IF NOT EXISTS input_tokens INTEGER NOT NULL DEFAULT 0`;
+  await db`ALTER TABLE cache_entries ADD COLUMN IF NOT EXISTS output_tokens INTEGER NOT NULL DEFAULT 0`;
+  await db`ALTER TABLE cache_entries ADD COLUMN IF NOT EXISTS cache_read_tokens INTEGER NOT NULL DEFAULT 0`;
+  await db`CREATE UNIQUE INDEX IF NOT EXISTS cache_entries_user_key_idx ON cache_entries(user_id, cache_key)`;
+  // Entradas da cache antiga: comparavam por semelhança e guardavam o prompt em claro. Já não são usadas.
+  await db`DELETE FROM cache_entries WHERE cache_key IS NULL`;
+  await db`
+    CREATE TABLE IF NOT EXISTS api_tokens (
+      id BIGSERIAL PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      token_hash TEXT NOT NULL UNIQUE,
+      hint TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      last_used_at TIMESTAMPTZ
+    )
+  `;
   await db`
     CREATE TABLE IF NOT EXISTS request_log (
       id BIGSERIAL PRIMARY KEY,

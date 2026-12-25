@@ -1,13 +1,11 @@
 "use client";
 
-interface RequestRow {
-  endpoint: string;
-  provider: string;
-  model: string | null;
-  tier: string | null;
-  cache_hit: boolean;
-  tokens_estimate: number;
-  created_at: string;
+import { isProvider, PROVIDER_INFO } from "@/lib/models";
+import type { RequestRow } from "@/lib/requestLog";
+
+function providerLabel(provider: string): string {
+  if (!provider) return "Not sent";
+  return isProvider(provider) ? PROVIDER_INFO[provider].label : "Cache";
 }
 
 function timeAgo(iso: string): string {
@@ -21,13 +19,13 @@ function timeAgo(iso: string): string {
 }
 
 const TIER_COLORS: Record<string, string> = {
-  local: "#4ade80",
+  local: "var(--green)",
   mid: "var(--amber)",
   premium: "var(--orange)",
 };
 
 function TierBadge({ tier }: { tier: string | null }) {
-  if (!tier) return <span className="opacity-40">—</span>;
+  if (!tier) return <span className="opacity-60">-</span>;
   const color = TIER_COLORS[tier] ?? "var(--muted)";
   return (
     <span
@@ -42,12 +40,12 @@ function TierBadge({ tier }: { tier: string | null }) {
 
 export default function RequestsTable({ requests }: { requests: RequestRow[] }) {
   if (requests.length === 0) {
-    return <p className="text-sm opacity-50 py-8 text-center">No requests yet — try one above.</p>;
+    return <p className="text-sm opacity-50 py-8 text-center">No requests yet. Try one above.</p>;
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm border-separate" style={{ borderSpacing: "0 2px" }}>
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Recent requests">
+      <table className="w-full whitespace-nowrap text-sm border-separate" style={{ borderSpacing: "0 2px" }}>
         <thead>
           <tr className="text-left opacity-50">
             <th className="font-normal pb-2 px-2">When</th>
@@ -60,7 +58,7 @@ export default function RequestsTable({ requests }: { requests: RequestRow[] }) 
         <tbody>
           {requests.map((r, i) => (
             <tr
-              key={i}
+              key={r.id}
               className="mb-fade-in"
               style={{
                 animationDelay: `${Math.min(i, 10) * 40}ms`,
@@ -72,11 +70,11 @@ export default function RequestsTable({ requests }: { requests: RequestRow[] }) 
               <td className="py-2.5 px-2 opacity-70 rounded-l-lg" style={{ borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)", borderLeft: "1px solid var(--border)" }}>
                 {timeAgo(r.created_at)}
               </td>
-              <td className="py-2.5 px-2 capitalize font-medium" style={{ borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)" }}>
-                {r.provider}
+              <td className="py-2.5 px-2 font-medium" style={{ borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)" }}>
+                {providerLabel(r.provider)}
               </td>
               <td className="py-2.5 px-2 opacity-70 font-mono text-xs" style={{ borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)" }}>
-                {r.model ?? "—"}
+                {r.model ?? "-"}
               </td>
               <td className="py-2.5 px-2" style={{ borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)" }}>
                 <TierBadge tier={r.tier} />
@@ -86,9 +84,9 @@ export default function RequestsTable({ requests }: { requests: RequestRow[] }) 
                 style={{ borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)", borderRight: "1px solid var(--border)" }}
               >
                 {r.cache_hit ? (
-                  <span className="mb-accent font-semibold">⚡ cache hit · {r.tokens_estimate} saved</span>
+                  <span className="mb-accent font-semibold">⚡ cache hit · {r.tokens_estimate.toLocaleString("en")} saved</span>
                 ) : (
-                  <span className="opacity-40">miss</span>
+                  <span className="opacity-60">{r.provider && r.tokens_estimate > 0 ? `${r.tokens_estimate.toLocaleString("en")} tokens` : "no answer"}</span>
                 )}
               </td>
             </tr>

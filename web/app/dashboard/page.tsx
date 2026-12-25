@@ -1,21 +1,27 @@
+import type { Metadata } from "next";
 import { auth, signOut } from "@/auth";
+import { redirect } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import StatsClient from "./StatsClient";
+import UsageSnippet from "../UsageSnippet";
+
+export const metadata: Metadata = { title: "Dashboard" };
 
 export default async function DashboardPage() {
   const session = await auth();
+  if (!session?.user) redirect("/");
 
   return (
     <main className="flex-1 max-w-4xl mx-auto w-full px-6 py-12 space-y-8">
-      <header className="flex items-center justify-between mb-fade-in">
+      <header className="flex flex-wrap items-center justify-between gap-4 mb-fade-in">
         <div className="flex items-center gap-3">
           <Image src="/icon.png" alt="" width={40} height={40} className="rounded-xl" style={{ boxShadow: "0 0 24px -4px var(--glow)" }} />
           <div>
             <h1 className="text-2xl font-bold">
               <span className="mb-accent">MegaBrain</span>
             </h1>
-            <p className="text-sm opacity-60">Signed in as {session?.user?.name ?? session?.user?.email}</p>
+            <p className="text-sm opacity-60">Signed in as {session.user.name ?? session.user.email}</p>
           </div>
         </div>
         <div className="flex gap-3 items-center">
@@ -42,12 +48,13 @@ export default async function DashboardPage() {
           <span className="mb-accent">▸</span> Use it from your app
         </p>
         <p>
-          Point your OpenAI or Anthropic SDK&apos;s <code>base_url</code> at this endpoint (send your MegaBrain
-          session cookie, or use the API from a browser context signed in to this account):
+          Create a personal token in{" "}
+          <Link href="/settings#tokens" className="mb-link">
+            Settings
+          </Link>
+          , then point your SDK here. Use <code>auto</code> as the model to let MegaBrain pick the cheapest capable one.
         </p>
-        <code className="block mb-card p-3 mt-2 font-mono text-xs" style={{ borderStyle: "solid" }}>
-          POST /api/v1/chat/completions · POST /api/v1/messages
-        </code>
+        <UsageSnippet />
       </div>
     </main>
   );

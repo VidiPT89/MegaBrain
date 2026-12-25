@@ -1,0 +1,41 @@
+import { auth } from "@/auth";
+import { sql } from "./db";
+import { findTokenOwner } from "./tokens";
+
+/** Utilizador da sessão do browser. */
+export async function sessionUserId(): Promise<string | null> {
+  const session = await auth();
+  const id = (session?.user as { id?: string } | undefined)?.id;
+  if (!id) return null;
+  // O cookie continua válido noutros browsers depois de a conta ser apagada.
+  const rows = await sql()`SELECT 1 FROM users WHERE id = ${id}`;
+  return rows.length > 0 ? id : null;
+}
+
+/**
+ * Utilizador de um pedido à API: token pessoal, no cabeçalho que cada SDK usa
+ * (OpenAI: `Authorization: Bearer`, Anthropic: `x-api-key`), ou a sessão do browser.
+ */
+export async function apiUserId(req: Request): Promise<string | null> {
+  const bearer = req.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
+  const token = bearer ?? req.headers.get("x-api-key");
+  if (token) return findTokenOwner(token.trim());
+  return sessionUserId();
+}
+
+export function unauthorized(): Response {
+  return Response.json(
+    { error: { type: "authentication_error", message: "Not authenticated. Sign in, or send a MegaBrain token (mb_...)." } },
+    { status: 401 },
+  );
+}
+
+/** Lê um corpo JSON sem rebentar com 500 quando vem mal formado. */
+export async function readJson<T>(req: Request): Promise<Partial<T>> {
+  try {
+    const body = await req.json();
+    return body && typeof body === "object" ? body : {};
+  } catch {
+    return {};
+  }
+}

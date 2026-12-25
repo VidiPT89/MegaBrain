@@ -13,8 +13,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "MegaBrain",
-  description: "Cuts your LLM token spend with your own API key. Semantic cache, tier routing, live dashboard.",
+  metadataBase: new URL("https://megabrain.ividi.dev"),
+  title: { default: "MegaBrain", template: "%s · MegaBrain" },
+  description: "Cut your LLM spend with your own API keys: response caching, cost-tier routing and a live savings dashboard.",
+  openGraph: { type: "website", siteName: "MegaBrain", url: "/", images: ["/icon.png"] },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

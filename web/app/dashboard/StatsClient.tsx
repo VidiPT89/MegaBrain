@@ -4,37 +4,17 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import ActivityChart from "./ActivityChart";
 import RequestsTable from "./RequestsTable";
 import TryItConsole from "./TryItConsole";
+import type { DailyPoint, RequestRow } from "@/lib/requestLog";
+import type { Stats } from "@/lib/stats";
 
-interface Stats {
-  totalRequests: number;
-  cacheHits: number;
-  tierCounts: { local: number; mid: number; premium: number };
-  tokensSavedEstimate: number;
-  providerCacheReadTokens: number;
-}
-
-interface DailyPoint {
-  day: string;
-  requests: number;
-  cacheHits: number;
-  tokensSaved: number;
-}
-
-interface RequestRow {
-  endpoint: string;
-  provider: string;
-  model: string | null;
-  tier: string | null;
-  cache_hit: boolean;
-  tokens_estimate: number;
-  created_at: string;
-}
+const POLL_MS = 10_000;
 
 const EMPTY: Stats = {
   totalRequests: 0,
   cacheHits: 0,
   tierCounts: { local: 0, mid: 0, premium: 0 },
   tokensSavedEstimate: 0,
+  costSavedUsd: 0,
   providerCacheReadTokens: 0,
 };
 
@@ -48,7 +28,7 @@ function useCountUp(value: number, duration = 700): number {
     const start = performance.now();
     let raf = 0;
     function step(now: number) {
-      const progress = Math.min(1, (now - start) / duration);
+      const progress = Math.min(1, Math.max(0, now - start) / duration);
       const eased = 1 - Math.pow(1 - progress, 3);
       setDisplay(Math.round(from + (value - from) * eased));
       if (progress < 1) raf = requestAnimationFrame(step);
@@ -67,24 +47,36 @@ export default function StatsClient() {
   const [points, setPoints] = useState<DailyPoint[]>([]);
   const [requests, setRequests] = useState<RequestRow[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const refresh = useCallback(async () => {
-    const [statsRes, seriesRes, requestsRes] = await Promise.all([
-      fetch("/api/stats"),
-      fetch("/api/stats/timeseries"),
-      fetch("/api/requests"),
-    ]);
-    if (statsRes.ok) setStats(await statsRes.json());
-    if (seriesRes.ok) setPoints((await seriesRes.json()).points);
-    if (requestsRes.ok) setRequests((await requestsRes.json()).requests);
-    setLoaded(true);
+    try {
+      const responses = await Promise.all([fetch("/api/stats"), fetch("/api/stats/timeseries"), fetch("/api/requests")]);
+      if (responses.some((r) => !r.ok)) throw new Error("request failed");
+      const [nextStats, series, recent] = await Promise.all(responses.map((r) => r.json()));
+      setStats(nextStats);
+      setPoints(series.points);
+      setRequests(recent.requests);
+      setLoaded(true);
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    }
   }, []);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional fetch-on-mount + poll
     refresh();
-    const interval = setInterval(refresh, 5000);
-    return () => clearInterval(interval);
+    // Separador escondido não consulta a base de dados; ao voltar, atualiza logo.
+    const refreshIfVisible = () => {
+      if (!document.hidden) refresh();
+    };
+    const interval = setInterval(refreshIfVisible, POLL_MS);
+    document.addEventListener("visibilitychange", refreshIfVisible);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", refreshIfVisible);
+    };
   }, [refresh]);
 
   const rate = stats.totalRequests > 0 ? Math.round((stats.cacheHits / stats.totalRequests) * 100) : 0;
@@ -98,13 +90,21 @@ export default function StatsClient() {
 
   return (
     <div className="space-y-6" style={{ opacity: loaded ? 1 : 0.4, transition: "opacity 0.3s ease" }}>
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+      {failed && (
+        <p role="alert" className="mb-card p-4 text-sm">
+          Could not refresh your stats. Retrying automatically.
+        </p>
+      )}
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <StatCard icon={<IconCoin />} label="Estimated savings" delay={0}>
+          {formatUsd(stats.costSavedUsd)}
+        </StatCard>
         <StatCard icon={<IconRequests />} label="Total requests" value={totalDisplay} delay={0} />
         <StatCard icon={<IconBolt />} label="Cache hits" value={hitsDisplay} delay={60} />
         <StatCard icon={<IconTarget />} label="Hit rate" delay={120} ring={rate}>
           {rateDisplay}%
         </StatCard>
-        <StatCard icon={<IconCoin />} label="Tokens saved" value={tokensDisplay} delay={180} />
+        <StatCard icon={<IconBolt />} label="Tokens saved" value={tokensDisplay} delay={180} />
         <StatCard icon={<IconLayers />} label="Anthropic prompt cache" value={providerCacheDisplay} delay={240} />
       </div>
 
@@ -118,7 +118,7 @@ export default function StatsClient() {
         {points.length > 0 && points.some((p) => p.requests > 0) ? (
           <ActivityChart points={points} />
         ) : (
-          <EmptyState label="No activity yet — send a request above to see it here." />
+          <EmptyState label="No activity yet. Send a request above to see it here." />
         )}
       </div>
 
@@ -138,7 +138,7 @@ export default function StatsClient() {
                 }}
               />
             </div>
-            <div className="w-8 text-right text-sm opacity-70 tabular-nums">{stats.tierCounts[tier]}</div>
+            <div className="min-w-8 text-right text-sm opacity-70 tabular-nums">{stats.tierCounts[tier]}</div>
           </div>
         ))}
       </div>
@@ -151,8 +151,12 @@ export default function StatsClient() {
   );
 }
 
+function formatUsd(value: number): string {
+  return `$${value.toFixed(value > 0 && value < 1 ? 4 : 2)}`;
+}
+
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <h3 className="font-semibold mb-4 flex items-center gap-2">{children}</h3>;
+  return <h2 className="font-semibold mb-4 flex items-center gap-2">{children}</h2>;
 }
 
 function EmptyState({ label }: { label: string }) {
@@ -176,14 +180,14 @@ function StatCard({
 }) {
   return (
     <div className="mb-card mb-card-hover mb-fade-in p-5" style={{ animationDelay: `${delay}ms` }}>
-      <div className="flex items-center justify-between mb-2">
+      <div className="flex items-center justify-between gap-2 mb-2">
         <div className="text-xs uppercase tracking-wide opacity-60 leading-tight">{label}</div>
         <div style={{ color: "var(--orange)" }} className="opacity-80">
           {icon}
         </div>
       </div>
       <div className="flex items-center justify-between">
-        <div className="text-3xl font-bold tabular-nums mb-accent">{children ?? value?.toLocaleString()}</div>
+        <div className="text-2xl sm:text-3xl font-bold tabular-nums mb-accent">{children ?? value?.toLocaleString("en")}</div>
         {typeof ring === "number" && <RadialProgress value={ring} />}
       </div>
     </div>
@@ -198,7 +202,7 @@ function RadialProgress({ value }: { value: number }) {
   const offset = circumference * (1 - Math.min(100, Math.max(0, value)) / 100);
 
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ transform: "rotate(-90deg)" }}>
+    <svg aria-hidden width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ transform: "rotate(-90deg)" }}>
       <circle cx={size / 2} cy={size / 2} r={radius} stroke="var(--border)" strokeWidth={stroke} fill="none" />
       <circle
         cx={size / 2}
@@ -223,7 +227,7 @@ function RadialProgress({ value }: { value: number }) {
 }
 
 function iconProps() {
-  return { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  return { "aria-hidden": true, width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 }
 
 function IconRequests() {
