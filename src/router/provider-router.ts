@@ -1,7 +1,7 @@
-import type { Tier } from "./tier-router.js";
+import { DEFAULT_MODELS, type Tier } from "../core.js";
 
 export interface ProviderTarget {
-  /** Nome do provider escolhido, só para logging/dashboard. */
+  /** Nome do provider escolhido, para logging e dashboard. */
   provider: string;
   baseUrl: string;
   apiKey: string;
@@ -9,91 +9,65 @@ export interface ProviderTarget {
   model?: string;
 }
 
-interface TierEnvConfig {
-  provider: string;
-  baseUrlEnv: string;
-  apiKeyEnv: string;
-  modelEnv: string;
-  defaultBaseUrl?: string;
-  defaultModel?: string;
-  /** Se true, a apiKey pode estar vazia (ex: Ollama local não precisa de chave real). */
-  keyOptional?: boolean;
+type Env = Record<string, string | undefined>;
+
+export function premiumTarget(env: Env = process.env): ProviderTarget {
+  return {
+    provider: (env.MEGABRAIN_OPENAI_BASE_URL ?? "").includes(":11434") ? "ollama" : "openai",
+    baseUrl: env.MEGABRAIN_OPENAI_BASE_URL || "https://api.openai.com",
+    apiKey: env.OPENAI_API_KEY ?? "",
+    model: env.MEGABRAIN_PREMIUM_MODEL || undefined,
+  };
 }
 
-// Candidatos por tier, por ordem de preferência (mais barato/capaz primeiro).
-// O primeiro cujo par (baseUrl, apiKey) esteja configurado é escolhido.
-const TIER_CANDIDATES: Record<Tier, TierEnvConfig[]> = {
-  local: [
-    {
-      provider: "ollama",
-      baseUrlEnv: "MEGABRAIN_LOCAL_BASE_URL",
-      apiKeyEnv: "MEGABRAIN_LOCAL_API_KEY",
-      modelEnv: "MEGABRAIN_LOCAL_MODEL",
-      defaultBaseUrl: "http://localhost:11434",
-      defaultModel: "qwen2.5-coder:7b",
-      keyOptional: true,
-    },
-  ],
-  mid: [
-    {
+function freeTargets(env: Env): ProviderTarget[] {
+  const targets: ProviderTarget[] = [];
+  if (env.MEGABRAIN_GROQ_API_KEY) {
+    targets.push({
       provider: "groq",
-      baseUrlEnv: "MEGABRAIN_GROQ_BASE_URL",
-      apiKeyEnv: "MEGABRAIN_GROQ_API_KEY",
-      modelEnv: "MEGABRAIN_GROQ_MODEL",
-      defaultBaseUrl: "https://api.groq.com/openai/v1",
-      defaultModel: "llama-3.1-8b-instant",
-    },
-    {
+      baseUrl: env.MEGABRAIN_GROQ_BASE_URL || "https://api.groq.com/openai/v1",
+      apiKey: env.MEGABRAIN_GROQ_API_KEY,
+      model: env.MEGABRAIN_GROQ_MODEL || DEFAULT_MODELS.groq,
+    });
+  }
+  if (env.MEGABRAIN_GEMINI_API_KEY) {
+    targets.push({
       provider: "gemini",
-      baseUrlEnv: "MEGABRAIN_GEMINI_BASE_URL",
-      apiKeyEnv: "MEGABRAIN_GEMINI_API_KEY",
-      modelEnv: "MEGABRAIN_GEMINI_MODEL",
-      defaultBaseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
-      defaultModel: "gemini-1.5-flash",
-    },
-  ],
-  premium: [
-    {
-      provider: "openai",
-      baseUrlEnv: "MEGABRAIN_OPENAI_BASE_URL",
-      apiKeyEnv: "OPENAI_API_KEY",
-      modelEnv: "MEGABRAIN_PREMIUM_MODEL",
-    },
-  ],
-};
+      baseUrl: env.MEGABRAIN_GEMINI_BASE_URL || "https://generativelanguage.googleapis.com/v1beta/openai",
+      apiKey: env.MEGABRAIN_GEMINI_API_KEY,
+      model: env.MEGABRAIN_GEMINI_MODEL || DEFAULT_MODELS.gemini,
+    });
+  }
+  return targets;
+}
 
-function readTierConfig(config: TierEnvConfig): ProviderTarget | null {
-  const apiKey = process.env[config.apiKeyEnv] ?? "";
-  if (!apiKey && !config.keyOptional) return null;
-
-  const baseUrl = process.env[config.baseUrlEnv] ?? config.defaultBaseUrl;
-  if (!baseUrl) return null;
-
-  const model = process.env[config.modelEnv] ?? config.defaultModel;
-  return { provider: config.provider, baseUrl, apiKey: apiKey || "ollama", model };
+function localTarget(env: Env): ProviderTarget {
+  return {
+    provider: "ollama",
+    baseUrl: env.MEGABRAIN_LOCAL_BASE_URL || "http://localhost:11434",
+    apiKey: env.MEGABRAIN_LOCAL_API_KEY || "ollama",
+    model: env.MEGABRAIN_LOCAL_MODEL || DEFAULT_MODELS.ollama,
+  };
 }
 
 /**
- * Escolhe o provider mais barato capaz para o tier recomendado pelo router,
- * consultando as chaves configuradas em .env (Groq/Gemini free tier antes de premium pago,
- * Ollama local para o tier "local"). Cai para o provider "premium" (OpenAI/Anthropic pago)
- * sempre que nenhum candidato mais barato do tier esteja configurado.
+ * Providers a tentar por ordem, do mais barato capaz de servir o tier até ao
+ * premium. Se um falhar, o proxy passa ao seguinte. Só se desce abaixo do tier
+ * pedido quando não há nenhuma credencial premium: é preferível um modelo mais
+ * fraco a um erro de autenticação garantido.
  */
+export function resolveProviders(tier: Tier, clientHasAuth = false, env: Env = process.env): ProviderTarget[] {
+  const premium = premiumTarget(env);
+  const premiumTargets = premium.apiKey || clientHasAuth ? [premium] : [];
+  const free = freeTargets(env);
+  const local = localTarget(env);
+
+  if (tier === "local") return [local, ...free, ...premiumTargets];
+  if (tier === "mid") return [...free, ...(premiumTargets.length ? premiumTargets : [local])];
+  return premiumTargets.length ? premiumTargets : [...free, local];
+}
+
+/** Primeira escolha para o tier. */
 export function resolveProvider(tier: Tier): ProviderTarget {
-  for (const config of TIER_CANDIDATES[tier]) {
-    const target = readTierConfig(config);
-    if (target) return target;
-  }
-
-  // Sem candidato configurado para este tier: cai para o provider premium (comportamento antigo).
-  for (const config of TIER_CANDIDATES.premium) {
-    const target = readTierConfig(config);
-    if (target) return target;
-  }
-
-  return {
-    provider: "openai",
-    baseUrl: process.env.MEGABRAIN_OPENAI_BASE_URL ?? "https://api.openai.com",
-    apiKey: process.env.OPENAI_API_KEY ?? "",
-  };
+  return resolveProviders(tier)[0];
 }

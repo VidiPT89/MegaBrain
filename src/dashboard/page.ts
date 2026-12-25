@@ -113,7 +113,7 @@ export function renderDashboard(): string {
   .card:nth-child(2) { animation-delay: 0.15s; }
   .card:nth-child(3) { animation-delay: 0.25s; }
   .card:nth-child(4) { animation-delay: 0.35s; }
-  .card:nth-child(5) { animation-delay: 0.45s; }
+  .card:nth-child(n+5) { animation-delay: 0.45s; }
   .card .label { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.6px; }
   .card .value { font-size: 34px; font-weight: 700; margin-top: 8px; background: linear-gradient(90deg, var(--amber), var(--orange)); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .panel {
@@ -147,6 +147,11 @@ export function renderDashboard(): string {
   }
   footer a { color: var(--orange); text-decoration: none; font-weight: 600; }
   footer a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  @media (max-width: 560px) { header { padding: 20px; } .brand span { display: none; } main { padding-top: 32px; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -187,7 +192,7 @@ export function renderDashboard(): string {
   <main>
     <section class="hero">
       <h2><span class="accent" data-i18n="heroTitle">Cada token poupado conta</span></h2>
-      <p data-i18n="heroSubtitle">Cache semântico, roteamento por tier e um proxy compatível com OpenAI/Anthropic — a decidir se vale a pena chamar um modelo antes de gastares um único token.</p>
+      <p data-i18n="heroSubtitle">Cache, roteamento por tier e um proxy compatível com OpenAI/Anthropic, a decidir se vale a pena chamar um modelo antes de gastares um único token.</p>
     </section>
 
     <section class="grid">
@@ -214,6 +219,10 @@ export function renderDashboard(): string {
       <div class="card">
         <div class="label" data-i18n="tokensSaved">Tokens poupados</div>
         <div class="value" id="stat-tokens">0</div>
+      </div>
+      <div class="card">
+        <div class="label" data-i18n="costSaved">Poupança estimada</div>
+        <div class="value" id="stat-cost">$0.00</div>
       </div>
       <div class="card">
         <div class="label" data-i18n="providerCacheRead">Anthropic prompt cache</div>
@@ -260,11 +269,12 @@ export function renderDashboard(): string {
     pt: {
       tagline: "A poupar tokens desde já",
       heroTitle: "Cada token poupado conta",
-      heroSubtitle: "Cache semântico, roteamento por tier e um proxy compatível com OpenAI/Anthropic — a decidir se vale a pena chamar um modelo antes de gastares um único token.",
+      heroSubtitle: "Cache, roteamento por tier e um proxy compatível com OpenAI/Anthropic, a decidir se vale a pena chamar um modelo antes de gastares um único token.",
       totalRequests: "Pedidos totais",
       cacheHits: "Cache hits",
       hitRate: "Taxa de acerto",
       tokensSaved: "Tokens poupados",
+      costSaved: "Poupança estimada",
       providerCacheRead: "Anthropic prompt cache",
       tierTitle: "Distribuição por tier",
       providerTitle: "Distribuição por provider",
@@ -273,11 +283,12 @@ export function renderDashboard(): string {
     en: {
       tagline: "Saving tokens as we speak",
       heroTitle: "Every saved token counts",
-      heroSubtitle: "Semantic cache, tier routing and a drop-in OpenAI/Anthropic-compatible proxy — deciding if a model call is worth it before you spend a single token.",
+      heroSubtitle: "Caching, tier routing and a drop-in OpenAI/Anthropic-compatible proxy, deciding if a model call is worth it before you spend a single token.",
       totalRequests: "Total requests",
       cacheHits: "Cache hits",
       hitRate: "Hit rate",
       tokensSaved: "Tokens saved",
+      costSaved: "Estimated savings",
       providerCacheRead: "Anthropic prompt cache",
       tierTitle: "Tier distribution",
       providerTitle: "Provider distribution",
@@ -321,7 +332,7 @@ export function renderDashboard(): string {
     const duration = 500;
     const startTime = performance.now();
     function step(now) {
-      const progress = Math.min(1, (now - startTime) / duration);
+      const progress = Math.min(1, Math.max(0, now - startTime) / duration);
       const value = Math.round(start + (target - start) * progress);
       el.textContent = value.toLocaleString();
       if (progress < 1) requestAnimationFrame(step);
@@ -349,6 +360,8 @@ export function renderDashboard(): string {
       document.getElementById("rate-ring").style.strokeDashoffset = circumference * (1 - Math.min(100, rate) / 100);
       animateNumber(document.getElementById("stat-tokens"), tokens);
       animateNumber(document.getElementById("stat-provider-cache"), providerCacheRead);
+      const cost = data.costSavedUsd || 0;
+      document.getElementById("stat-cost").textContent = "$" + cost.toFixed(cost > 0 && cost < 1 ? 4 : 2);
 
       document.getElementById("bar-local").style.width = ((tiers.local || 0) / maxTier) * 100 + "%";
       document.getElementById("bar-mid").style.width = ((tiers.mid || 0) / maxTier) * 100 + "%";

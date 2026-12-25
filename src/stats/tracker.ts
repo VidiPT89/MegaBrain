@@ -1,70 +1,77 @@
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
-import { dirname } from "node:path";
+import { JsonFile } from "../storage/json-file.js";
 
 export interface StatsSnapshot {
   totalRequests: number;
   cacheHits: number;
   tierCounts: Record<string, number>;
   providerCounts: Record<string, number>;
+  /** Tokens (input + output) que não foi preciso voltar a pagar graças à cache. */
   tokensSavedEstimate: number;
-  /** Tokens que a própria Anthropic serviu a partir do prompt cache dela (usage.cache_read_input_tokens), não do nosso cache. */
+  /** Poupança estimada em USD, cache e roteamento, face ao modelo pedido pelo cliente. */
+  costSavedUsd: number;
+  /** Tokens que o próprio provider serviu a partir da cache de prefixo dele. */
   providerCacheReadTokens: number;
 }
 
-const EMPTY: StatsSnapshot = {
-  totalRequests: 0,
-  cacheHits: 0,
-  tierCounts: { local: 0, mid: 0, premium: 0 },
-  providerCounts: {},
-  tokensSavedEstimate: 0,
-  providerCacheReadTokens: 0,
-};
+function parseStats(raw: unknown): StatsSnapshot {
+  const loaded = (raw ?? {}) as Partial<StatsSnapshot>;
+  return {
+    totalRequests: 0,
+    cacheHits: 0,
+    tokensSavedEstimate: 0,
+    costSavedUsd: 0,
+    providerCacheReadTokens: 0,
+    ...loaded,
+    tierCounts: { local: 0, mid: 0, premium: 0, ...loaded.tierCounts },
+    providerCounts: { ...loaded.providerCounts },
+  };
+}
 
 export class StatsTracker {
-  private readonly filePath: string;
-  private data: StatsSnapshot;
+  private readonly file: JsonFile<StatsSnapshot>;
 
   constructor(filePath: string) {
-    this.filePath = filePath;
-    const loaded = existsSync(filePath) ? JSON.parse(readFileSync(filePath, "utf-8")) : {};
-    // Merge onto EMPTY so files written before a field existed (ex. providerCounts) still load cleanly.
-    this.data = {
-      ...EMPTY,
-      ...loaded,
-      tierCounts: { ...EMPTY.tierCounts, ...loaded.tierCounts },
-      providerCounts: { ...EMPTY.providerCounts, ...loaded.providerCounts },
-    };
+    this.file = new JsonFile(filePath, parseStats);
   }
 
-  recordCacheHit(estimatedTokens: number): void {
-    this.data.totalRequests += 1;
-    this.data.cacheHits += 1;
-    this.data.tokensSavedEstimate += estimatedTokens;
-    this.persist();
+  private update(change: (data: StatsSnapshot) => void): void {
+    this.file.update((data) => {
+      change(data);
+      return data;
+    });
+  }
+
+  recordCacheHit(tokensSaved: number, costSavedUsd = 0): void {
+    this.update((d) => {
+      d.totalRequests += 1;
+      d.cacheHits += 1;
+      d.tokensSavedEstimate += tokensSaved;
+      d.costSavedUsd += costSavedUsd;
+    });
   }
 
   recordRoute(tier: string): void {
-    this.data.totalRequests += 1;
-    this.data.tierCounts[tier] = (this.data.tierCounts[tier] ?? 0) + 1;
-    this.persist();
+    this.update((d) => {
+      d.totalRequests += 1;
+      d.tierCounts[tier] = (d.tierCounts[tier] ?? 0) + 1;
+    });
   }
 
   recordProvider(provider: string): void {
-    this.data.providerCounts[provider] = (this.data.providerCounts[provider] ?? 0) + 1;
-    this.persist();
+    this.update((d) => {
+      d.providerCounts[provider] = (d.providerCounts[provider] ?? 0) + 1;
+    });
   }
 
-  recordProviderCacheRead(tokens: number): void {
-    this.data.providerCacheReadTokens += tokens;
-    this.persist();
+  recordUsage(costSavedUsd: number, providerCacheReadTokens: number): void {
+    if (!costSavedUsd && !providerCacheReadTokens) return;
+    this.update((d) => {
+      d.costSavedUsd += costSavedUsd;
+      d.providerCacheReadTokens += providerCacheReadTokens;
+    });
   }
 
   snapshot(): StatsSnapshot {
-    return this.data;
-  }
-
-  private persist(): void {
-    mkdirSync(dirname(this.filePath), { recursive: true });
-    writeFileSync(this.filePath, JSON.stringify(this.data, null, 2));
+    return this.file.read();
   }
 }

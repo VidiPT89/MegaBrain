@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { resolveProvider } from "../src/router/provider-router.js";
+import { resolveProvider, resolveProviders } from "../src/router/provider-router.js";
 
 const ENV_KEYS = [
   "MEGABRAIN_LOCAL_BASE_URL",
@@ -12,6 +12,7 @@ const ENV_KEYS = [
   "MEGABRAIN_GEMINI_MODEL",
   "MEGABRAIN_OPENAI_BASE_URL",
   "OPENAI_API_KEY",
+  "MEGABRAIN_PREMIUM_MODEL",
 ];
 
 let saved: Record<string, string | undefined> = {};
@@ -46,7 +47,7 @@ describe("provider-router", () => {
     process.env.MEGABRAIN_GEMINI_API_KEY = "gemini-key";
     const target = resolveProvider("mid");
     expect(target.provider).toBe("gemini");
-    expect(target.model).toBe("gemini-1.5-flash");
+    expect(target.model).toBe("gemini-3.8-flash");
   });
 
   it("falls back to the premium provider for the mid tier when nothing free is configured", () => {
@@ -60,5 +61,17 @@ describe("provider-router", () => {
     const target = resolveProvider("premium");
     expect(target.provider).toBe("openai");
     expect(target.apiKey).toBe("sk-test");
+  });
+
+  it("always leaves the premium provider as the last resort, and never when it has no credentials", () => {
+    const names = (tier: "local" | "mid" | "premium", clientHasAuth = false) =>
+      resolveProviders(tier, clientHasAuth).map((t) => t.provider);
+    process.env.MEGABRAIN_GROQ_API_KEY = "g";
+    expect(names("local")).toEqual(["ollama", "groq"]);
+    expect(names("premium")).toEqual(["groq", "ollama"]);
+    expect(names("local", true)).toEqual(["ollama", "groq", "openai"]);
+    process.env.OPENAI_API_KEY = "sk";
+    expect(names("mid")).toEqual(["groq", "openai"]);
+    expect(names("premium")).toEqual(["openai"]);
   });
 });

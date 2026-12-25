@@ -1,7 +1,7 @@
 {
   "name": "megabrain-cli",
-  "version": "0.3.1",
-  "description": "Drop-in OpenAI/Anthropic-compatible proxy and CLI that cut LLM token spend with semantic caching, tier routing and a live savings dashboard. Bilingual PT/EN, dark and light.",
+  "version": "0.4.0",
+  "description": "Drop-in OpenAI/Anthropic-compatible proxy and CLI that cut LLM token spend with response caching, cost-tier routing with failover and a live savings dashboard. Bilingual PT/EN, dark and light.",
   "type": "module",
   "bin": {
     "megabrain": "dist/cli.js"
@@ -13,11 +13,12 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "rm -rf dist && tsc -p tsconfig.json",
     "dev": "tsx src/cli.ts",
     "start": "node dist/cli.js start",
+    "sync:core": "cp src/core.ts web/lib/core.ts",
     "test": "vitest run",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build && npm test"
   },
   "keywords": [
     "ai",
@@ -42,12 +43,14 @@
     "url": "https://github.com/VidiPT89/MegaBrain/issues"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "devDependencies": {
     "typescript": "^5.6.0",
-    "tsx": "^4.19.0",
-    "vitest": "^2.1.0",
-    "@types/node": "^22.7.0"
-  }
+    "tsx": "^4.23.16",
+    "vitest": "^5.1.2",
+    "@types/node": "^22.20.8",
+    "vite": "^8.4.6"
+  },
+  "types": "./dist/index.d.ts"
 }

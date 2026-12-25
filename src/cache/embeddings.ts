@@ -9,15 +9,15 @@ function getModel(): string {
 /**
  * Pede um embedding real a um servidor compatível com a API do Ollama.
  * Devolve null em caso de falha (timeout, servidor em baixo, modelo em falta)
- * para o chamador poder recuar para o fallback term-frequency sem quebrar.
+ * para o chamador poder recuar para a comparação de texto sem quebrar.
  */
-export async function getEmbedding(text: string): Promise<number[] | null> {
+export async function getEmbedding(text: string, timeoutMs = 1500): Promise<number[] | null> {
   try {
     const res = await fetch(`${getBaseUrl()}/api/embeddings`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ model: getModel(), prompt: text }),
-      signal: AbortSignal.timeout(1500),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     if (!res.ok) return null;
     const data = (await res.json()) as { embedding?: number[] };
