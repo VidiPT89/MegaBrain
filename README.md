@@ -1,4 +1,6 @@
-# 🧠 MegaBrain
+<img src="https://raw.githubusercontent.com/VidiPT89/MegaBrain/main/docs/icon/megabrain-logo.png" alt="" width="140">
+
+# MegaBrain
 
 > A drop-in OpenAI/Anthropic-compatible proxy that cuts LLM spend: response caching, cost-tier routing with automatic failover, native prompt caching, and a live savings dashboard.
 

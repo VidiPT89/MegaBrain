@@ -31,7 +31,7 @@ export default function RouteDemo({ scenarios, ends }: { scenarios: Scenario[]; 
       <p className="demo-prompt">{prompt}</p>
       <div className="demo-wire" />
       <div className="demo-hub">
-        <Mark size={58} />
+        <Mark size={92} />
       </div>
       <svg className="demo-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
         {ends.map((name, i) => (

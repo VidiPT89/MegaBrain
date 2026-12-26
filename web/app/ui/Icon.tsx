@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 const PATHS = {
   overview: "M4 20V11M10 20V4M16 20v-7M22 20H2",
   playground: "M4 5h16v11H11l-4 4v-4H4z",
@@ -33,20 +35,7 @@ export function GitHubIcon() {
   );
 }
 
-/** A marca: os mesmos nós do ícone da app, numa só cor. */
-export function Mark({ size = 28 }: { size?: number }) {
-  return (
-    <svg aria-hidden width={size} height={size} viewBox="90 130 332 262" fill="currentColor" stroke="currentColor" strokeWidth="11" strokeLinecap="round">
-      <path d="M256 165 170 235 115 320M256 165l86 70 55 85M170 235l86 65 86-65" fill="none" />
-      <g stroke="none">
-        <circle cx="256" cy="165" r="30" />
-        <circle cx="170" cy="235" r="25" />
-        <circle cx="342" cy="235" r="25" />
-        <circle cx="256" cy="300" r="27" />
-        <circle cx="115" cy="320" r="18" />
-        <circle cx="397" cy="320" r="18" />
-        <circle cx="256" cy="370" r="20" />
-      </g>
-    </svg>
-  );
+/** O logo. Decorativo: aparece sempre ao lado do nome. */
+export function Mark({ size = 34 }: { size?: number }) {
+  return <Image src="/mark.webp" alt="" width={size} height={size} className="mark" unoptimized />;
 }

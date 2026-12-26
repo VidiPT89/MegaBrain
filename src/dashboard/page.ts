@@ -1,3 +1,5 @@
+import { LOGO } from "./logo.js";
+
 /** Página única, sem dependências nem pedidos externos: tem de funcionar sem internet. */
 export function renderDashboard(): string {
   return `<!doctype html>
@@ -6,6 +8,7 @@ export function renderDashboard(): string {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>MegaBrain</title>
+<link rel="icon" href="${LOGO}" />
 <style>
   :root {
     color-scheme: light dark;
@@ -32,7 +35,6 @@ export function renderDashboard(): string {
   .wrap { max-width: 1040px; margin: 0 auto; padding: 22px clamp(16px, 4vw, 40px) 48px; display: grid; gap: 38px; }
   header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   h1 { display: flex; align-items: center; gap: 10px; font: 800 26px/1 var(--display); }
-  h1 svg { color: var(--orange); }
   .btn { min-height: 44px; padding: 0 17px; border: 0; border-radius: 10px; background: var(--raised); font-weight: 600; }
   .btn:hover { background: var(--line); }
   .savings { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px; align-items: end; padding: 28px 32px 30px; border-radius: 18px; background: var(--orange); color: var(--on-orange); font-weight: 600; }
@@ -69,10 +71,7 @@ export function renderDashboard(): string {
 <div class="wrap">
   <header>
     <h1>
-      <svg aria-hidden="true" width="34" height="34" viewBox="90 130 332 262" fill="currentColor" stroke="currentColor" stroke-width="11" stroke-linecap="round">
-        <path d="M256 165 170 235 115 320M256 165l86 70 55 85M170 235l86 65 86-65" fill="none" />
-        <g stroke="none"><circle cx="256" cy="165" r="30" /><circle cx="170" cy="235" r="25" /><circle cx="342" cy="235" r="25" /><circle cx="256" cy="300" r="27" /><circle cx="115" cy="320" r="18" /><circle cx="397" cy="320" r="18" /><circle cx="256" cy="370" r="20" /></g>
-      </svg>
+      <img src="${LOGO}" alt="" width="40" height="40" style="border-radius: 22.4%" />
       MegaBrain
     </h1>
     <button class="btn" id="open-settings" data-t="settings"></button>

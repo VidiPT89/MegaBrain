@@ -75,7 +75,7 @@ export default async function Home() {
       <header className="band hero">
         <div className="site-nav">
           <Link href="/" className="brand">
-            <Mark size={32} /> MegaBrain
+            <Mark size={38} /> MegaBrain
           </Link>
           <nav aria-label={t("Site", "Site")}>
             <a className="optional" href="#connect">{t("How to connect", "Como ligar")}</a>

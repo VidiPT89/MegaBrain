@@ -89,7 +89,7 @@ svg { flex: none; }
 .shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100dvh; }
 .side { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: 22px; padding: 24px 14px 18px; border-right: 1px solid var(--line); }
 .brand { display: inline-flex; align-items: center; gap: 10px; font: 800 25px/1 var(--display); text-decoration: none; }
-.brand svg { color: var(--orange); }
+.mark { border-radius: 22.4%; flex: none; }
 .side .brand { padding: 0 10px; }
 .find { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 11px; border: 1.5px solid var(--line); border-radius: var(--radius); background: transparent; color: var(--soft); font-size: 15px; }
 .find:hover { border-color: var(--soft); }
@@ -217,7 +217,6 @@ svg { flex: none; }
 .hero { background: var(--orange); color: var(--on-orange); padding-block: 22px clamp(36px, 5vw, 64px); }
 .hero :focus-visible { outline-color: var(--on-orange); }
 .site-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: clamp(28px, 5vw, 64px); }
-.hero .brand svg { color: inherit; }
 .site-nav nav { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 28px); font-weight: 600; }
 .site-nav a, .footer a { text-decoration: none; }
 .site-nav a:hover, .footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -234,7 +233,8 @@ svg { flex: none; }
 .demo-picks button[aria-pressed="true"] { background: #f8f2ea; color: #15100d; border-color: #f8f2ea; }
 .demo-prompt { justify-self: center; margin-top: 24px; min-height: 48px; padding: 10px 16px; border-radius: 12px; background: #2a211b; text-align: center; }
 .demo-wire { width: 2px; height: 22px; margin: 0 auto; background: #ff6a26; }
-.demo-hub { justify-self: center; display: grid; place-items: center; width: 92px; height: 92px; border-radius: 26px; background: #ff6a26; color: #15100d; }
+.demo-hub { justify-self: center; border-radius: 21px; box-shadow: 0 0 0 2px #ff6a26; }
+.demo-hub .mark { display: block; }
 .demo-lines { width: 100%; height: 76px; display: block; fill: none; stroke: #4a3d34; stroke-width: 2; }
 .demo-lines .on { stroke: #ffb52e; stroke-width: 5; animation: trace 0.5s ease-out both; }
 @keyframes trace { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 -10% 0 -10%); } }
