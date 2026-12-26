@@ -41,7 +41,7 @@ function freeTargets(env: Env): ProviderTarget[] {
   return targets;
 }
 
-function localTarget(env: Env): ProviderTarget {
+export function localTarget(env: Env = process.env): ProviderTarget {
   return {
     provider: "ollama",
     baseUrl: env.MEGABRAIN_LOCAL_BASE_URL || "http://localhost:11434",
@@ -49,6 +49,8 @@ function localTarget(env: Env): ProviderTarget {
     model: env.MEGABRAIN_LOCAL_MODEL || DEFAULT_MODELS.ollama,
   };
 }
+
+const host = (target: ProviderTarget) => target.baseUrl.replace(/\/+$/, "").replace("127.0.0.1", "localhost");
 
 /**
  * Providers a tentar por ordem, do mais barato capaz de servir o tier até ao
@@ -62,7 +64,9 @@ export function resolveProviders(tier: Tier, clientHasAuth = false, env: Env = p
   const free = freeTargets(env);
   const local = localTarget(env);
 
-  if (tier === "local") return [local, ...free, ...premiumTargets];
+  // Com o Ollama também como premium, repetir o mesmo modelo no mesmo sítio só atrasa o erro.
+  const sameAsLocal = premium.provider === "ollama" && host(premium) === host(local) && (premium.model ?? local.model) === local.model;
+  if (tier === "local") return [local, ...free, ...(sameAsLocal ? [] : premiumTargets)];
   if (tier === "mid") return [...free, ...(premiumTargets.length ? premiumTargets : [local])];
   return premiumTargets.length ? premiumTargets : [...free, local];
 }

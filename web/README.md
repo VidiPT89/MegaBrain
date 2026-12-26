@@ -64,7 +64,12 @@ Press ⌘K or Ctrl+K anywhere to jump to a page or action.
 | GET | `/api/stats`, `/api/stats/timeseries`, `/api/requests` | session | Dashboard data |
 | GET, POST, DELETE | `/api/settings/key` | session | Provider keys (never returned) |
 | GET, POST, DELETE | `/api/settings/tokens` | session | Personal tokens (shown once, stored hashed) |
+| GET | `/api/health` | none | Status for monitoring |
 | DELETE | `/api/settings/data` | session | Clear the cache, or delete the account |
+
+## Monitoring
+
+`/api/health` reports the live commit, whether the database answers and how many server errors happened in the last 2 hours. Only the route and error type are stored. `.github/workflows/site.yml` checks it, together with the main routes, every hour and after each deploy; GitHub emails you when a check fails.
 
 ## Checks
 

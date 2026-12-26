@@ -95,15 +95,13 @@ npm run build
 npm test
 ```
 
-**Fully free, one command** (requires Ollama with a model pulled, e.g. `ollama pull qwen2.5-coder:7b`):
+**Fully free, one command** (requires Ollama with any chat model pulled, e.g. `ollama pull qwen2.5-coder:7b`):
 
 ```bash
-echo "MEGABRAIN_OPENAI_BASE_URL=http://localhost:11434" > .env
-echo "OPENAI_API_KEY=ollama" >> .env
-npm run start
+npm start
 ```
 
-Add `MEGABRAIN_PREMIUM_MODEL=qwen2.5-coder:7b` so complex prompts also use the local model (`megabrain init` does this for you).
+With no keys in `.env`, everything goes to Ollama. If the configured model is not installed, the lightest installed one is used.
 
 Boots Ollama if it isn't already running, then the proxy and the dashboard, and opens `http://localhost:4321`.
 
@@ -121,6 +119,7 @@ node dist/cli.js dashboard 4321
 npm install -g megabrain-cli
 megabrain init     # detects Ollama, writes a working .env
 megabrain start    # proxy + dashboard, opens the browser
+megabrain doctor   # checks Ollama, models, keys and ports
 ```
 
 Point your app's `base_url` at `http://localhost:8787` instead of the real provider, no other code change.

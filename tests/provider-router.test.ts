@@ -74,4 +74,13 @@ describe("provider-router", () => {
     expect(names("mid")).toEqual(["groq", "openai"]);
     expect(names("premium")).toEqual(["openai"]);
   });
+
+  it("does not try the same Ollama model twice", () => {
+    process.env.MEGABRAIN_OPENAI_BASE_URL = "http://127.0.0.1:11434/";
+    process.env.OPENAI_API_KEY = "ollama";
+    process.env.MEGABRAIN_LOCAL_MODEL = "gemma4:12b";
+    expect(resolveProviders("local")).toHaveLength(1);
+    process.env.MEGABRAIN_PREMIUM_MODEL = "gemma4:26b";
+    expect(resolveProviders("local").map((t) => t.model)).toEqual(["gemma4:12b", "gemma4:26b"]);
+  });
 });

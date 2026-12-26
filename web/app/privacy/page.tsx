@@ -15,6 +15,7 @@ export default async function PrivacyPage() {
         t("A hash of each personal token. The token itself is shown once and never stored.", "Um hash de cada token pessoal. O token só aparece uma vez e nunca é guardado."),
         t("Answers in the response cache, encrypted, for up to 7 days. Prompts are not stored, only a hash of the request.", "As respostas em cache, encriptadas, até 7 dias. Os prompts não são guardados, só um hash do pedido."),
         t("Usage records: time, provider, model, tier and token counts. Individual records are removed after 90 days, on your next request.", "Registos de utilização: hora, provider, modelo, nível e número de tokens. Cada registo é apagado ao fim de 90 dias, no pedido seguinte."),
+        t("Server errors: the page and the type of error, for up to 30 days, not linked to you.", "Erros do servidor: a página e o tipo de erro, até 30 dias, sem ligação a ti."),
       ],
     },
     {

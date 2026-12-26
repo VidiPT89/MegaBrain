@@ -55,5 +55,43 @@ it("ask answers, then repeats the answer from the cache", async () => {
 it("ask explains what to do when no provider answers", async () => {
   const result = await megabrain(["ask", "olá"], { MEGABRAIN_LOCAL_BASE_URL: "http://127.0.0.1:1" });
   expect(result.code).toBe(1);
-  expect(result.stderr).toContain("Start Ollama, or add a key");
+  expect(result.stderr).toContain("megabrain doctor");
+});
+
+it("doctor says what is missing and fails when nothing can answer", async () => {
+  const off = await megabrain(["doctor"], { MEGABRAIN_LOCAL_BASE_URL: "http://127.0.0.1:1" });
+  expect(off.code).toBe(1);
+  expect(off.stdout).toContain("- Ollama        not running");
+  expect(off.stdout).toContain("- Groq          no key");
+
+  provider.removeAllListeners("request").on("request", (req, res) => {
+    if (req.url === "/api/tags") return res.end('{"models":[{"name":"gemma4:12b","size":2},{"name":"nomic-embed-text:latest","size":1}]}');
+    res.writeHead(req.headers.authorization === "Bearer good" ? 200 : 401).end("{}");
+  });
+  const url = `http://127.0.0.1:${(provider.address() as AddressInfo).port}`;
+  const on = await megabrain(["doctor"], {
+    MEGABRAIN_GROQ_API_KEY: "good",
+    MEGABRAIN_GROQ_BASE_URL: url,
+    OPENAI_API_KEY: "bad-secret",
+    MEGABRAIN_OPENAI_BASE_URL: url,
+  });
+  expect(on.code).toBe(0);
+  expect(on.stdout).toContain("✓ Ollama        running, using gemma4:12b");
+  expect(on.stdout).toContain("✓ Groq          key works");
+  expect(on.stdout).toContain("✗ OpenAI        the key was rejected");
+  expect(on.stdout).not.toContain("bad-secret");
+
+  const claude = await megabrain(["doctor"], {
+    MEGABRAIN_LOCAL_BASE_URL: "http://127.0.0.1:1",
+    ANTHROPIC_API_KEY: "a",
+    MEGABRAIN_ANTHROPIC_BASE_URL: url,
+  });
+  expect(claude.stdout).toContain("✗ Anthropic");
+  provider.removeAllListeners("request").on("request", (_, res) => res.end("{}"));
+  const works = await megabrain(["doctor"], {
+    MEGABRAIN_LOCAL_BASE_URL: "http://127.0.0.1:1",
+    ANTHROPIC_API_KEY: "a",
+    MEGABRAIN_ANTHROPIC_BASE_URL: url,
+  });
+  expect(works.stdout).toContain("Only apps that use the Anthropic format");
 });

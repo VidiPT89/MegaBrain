@@ -23,6 +23,8 @@ const tokensRoute = await import("@/app/api/settings/tokens/route");
 const dataRoute = await import("@/app/api/settings/data/route");
 const statsRoute = await import("@/app/api/stats/route");
 const seriesRoute = await import("@/app/api/stats/timeseries/route");
+const healthRoute = await import("@/app/api/health/route");
+const { recordError } = await import("@/lib/errors");
 const requestsRoute = await import("@/app/api/requests/route");
 
 interface Call {
@@ -339,4 +341,21 @@ it("answers errors in the language of the interface", async () => {
   const pt = await chat("olá", {}, { cookie: "a=1; mb_lang=pt" });
   expect(pt.data.error.message).toContain("Falta uma chave OpenAI");
   expect((await chat("olá")).data.error.message).toContain("Add one in Settings");
+});
+
+it("health turns red after a server error, without exposing what it was", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  await pg.exec("DELETE FROM error_log");
+  expect((await healthRoute.GET()).status).toBe(200);
+  await recordError("/dashboard", new TypeError("segredo da pessoa"));
+  const res = await healthRoute.GET();
+  expect(res.status).toBe(503);
+  expect(await res.json()).toEqual({ ok: false, database: true, errors: 1, commit: null });
+  expect(JSON.stringify((await pg.query("SELECT * FROM error_log")).rows)).not.toContain("segredo");
+  await pg.exec("UPDATE error_log SET created_at = now() - interval '3 hours'");
+  expect((await healthRoute.GET()).status).toBe(200);
+  await pg.exec("ALTER TABLE error_log RENAME TO x");
+  await recordError("/dashboard", new Error("y")); // não pode rebentar
+  expect((await (await healthRoute.GET()).json()).database).toBe(false);
+  await pg.exec("ALTER TABLE x RENAME TO error_log");
 });

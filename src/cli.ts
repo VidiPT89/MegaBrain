@@ -12,6 +12,9 @@ import type { ReadableStream as WebStream } from "node:stream/web";
 import { SemanticCache } from "./cache/semantic-cache.js";
 import { DEFAULT_MODELS } from "./core.js";
 import { t } from "./i18n.js";
+import { doctor } from "./doctor.js";
+import { installedModels, pickModel } from "./router/ollama.js";
+import { localTarget, resolveProviders } from "./router/provider-router.js";
 import { StatsTracker } from "./stats/tracker.js";
 import { startProxy } from "./proxy/server.js";
 import { loadEnvFile } from "./proxy/env.js";
@@ -32,6 +35,7 @@ Commands:
   start                 Run everything: Ollama (if needed), proxy and dashboard
   ask "<question>"      Answer from the cache or the cheapest provider that fits
   init                  Create a .env here (detects Ollama)
+  doctor                Check Ollama, models, keys and ports
   proxy [port]          Run only the OpenAI/Anthropic-compatible proxy (default 8787)
   dashboard [port]      Run only the savings dashboard (default 4321)
   stats [--json]        Show what you saved
@@ -46,6 +50,7 @@ Comandos:
   start                 Liga tudo: Ollama (se preciso), proxy e dashboard
   ask "<pergunta>"      Responde pela cache ou pelo provider mais barato que serve
   init                  Cria um .env nesta pasta (deteta o Ollama)
+  doctor                Verifica o Ollama, os modelos, as chaves e as portas
   proxy [porta]         Liga só o proxy compatível com OpenAI/Anthropic (8787 por omissão)
   dashboard [porta]     Liga só o dashboard de poupança (4321 por omissão)
   stats [--json]        Mostra quanto poupaste
@@ -54,15 +59,6 @@ Comandos:
 `,
     ),
   );
-}
-
-async function isOllamaRunning(): Promise<boolean> {
-  try {
-    const res = await fetch("http://localhost:11434/api/version", { signal: AbortSignal.timeout(1000) });
-    return res.ok;
-  } catch {
-    return false;
-  }
 }
 
 function openBrowser(url: string): void {
@@ -100,23 +96,11 @@ function parsePort(value: string | undefined, fallback: number): number {
   process.exit(1);
 }
 
-/** Primeiro modelo de conversa instalado no Ollama, para o .env apontar para algo que existe. */
-async function installedOllamaModel(): Promise<string | null> {
-  try {
-    const res = await fetch("http://localhost:11434/api/tags", { signal: AbortSignal.timeout(1000) });
-    const { models = [] } = (await res.json()) as { models?: { name: string }[] };
-    const names = models.map((m) => m.name).filter((n) => !n.includes("embed"));
-    return names.find((n) => n === DEFAULT_MODELS.ollama) ?? names[0] ?? null;
-  } catch {
-    return null;
-  }
-}
-
 async function cmdInit(): Promise<void> {
   const envPath = join(process.cwd(), ".env");
-  const ollamaUp = await isOllamaRunning();
-
-  const model = ollamaUp ? await installedOllamaModel() : null;
+  const installed = await installedModels(localTarget().baseUrl);
+  const ollamaUp = installed !== null;
+  const model = pickModel(installed ?? []);
 
   if (!existsSync(envPath)) {
     const lines = ollamaUp
@@ -147,13 +131,23 @@ async function cmdInit(): Promise<void> {
   console.log(`\n${t("Next: `megabrain start` runs the proxy and the dashboard.", "A seguir: `megabrain start` liga o proxy e o dashboard.")}`);
 }
 
-async function cmdStart(): Promise<void> {
-  const usingLocalOllama = (process.env.MEGABRAIN_OPENAI_BASE_URL ?? "").includes("localhost:11434");
+const isLocalhost = (url: string) => /\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/.test(url);
 
-  if (usingLocalOllama && !(await isOllamaRunning())) {
-    console.log(t("Starting Ollama...", "A ligar o Ollama..."));
-    spawnQuietly("ollama", ["serve"]);
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+async function cmdStart(): Promise<void> {
+  // Só se liga o Ollama quando é ele que vai responder a tudo; com chaves na nuvem é opcional.
+  const { baseUrl } = localTarget();
+  if (resolveProviders("premium")[0]?.provider === "ollama" && isLocalhost(baseUrl)) {
+    let models = await installedModels(baseUrl);
+    if (!models) {
+      console.log(t("Starting Ollama...", "A ligar o Ollama..."));
+      spawnQuietly("ollama", ["serve"]);
+      for (let i = 0; i < 20 && !models; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        models = await installedModels(baseUrl);
+      }
+    }
+    if (!models) console.warn(t("Ollama did not start. Run `megabrain doctor` to see why.", "O Ollama não arrancou. Corre `megabrain doctor` para veres porquê."));
+    else if (!models.length) console.warn(`${t("Ollama has no model yet. Run", "Falta um modelo ao Ollama. Corre")}: ollama pull ${DEFAULT_MODELS.ollama}`);
   }
 
   runProxy(8787);
@@ -179,7 +173,7 @@ async function cmdAsk(prompt: string): Promise<void> {
     if (!res.ok || !res.body) {
       const detail = (await res.text()).slice(0, 300);
       throw new Error(
-        `${t("No provider answered. Start Ollama, or add a key to .env.", "Nenhum provider respondeu. Liga o Ollama ou põe uma chave no .env.")}\n${detail}`,
+        `${t("No provider answered. Run `megabrain doctor` to see what is missing.", "Nenhum provider respondeu. Corre `megabrain doctor` para veres o que falta.")}\n${detail}`,
       );
     }
     const lines = createInterface({ input: Readable.fromWeb(res.body as WebStream) });
@@ -236,6 +230,9 @@ async function main(): Promise<void> {
       break;
     case "init":
       await cmdInit();
+      break;
+    case "doctor":
+      if (!(await doctor())) process.exitCode = 1;
       break;
     case "start":
       await cmdStart();

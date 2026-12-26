@@ -24,6 +24,7 @@ import {
   type Tier,
   type Usage,
 } from "../core.js";
+import { installedModels, pickModel } from "../router/ollama.js";
 import { premiumTarget, resolveProviders, type ProviderTarget } from "../router/provider-router.js";
 import { StatsTracker } from "../stats/tracker.js";
 import { t } from "../i18n.js";
@@ -290,6 +291,9 @@ export function startProxy(options: ProxyOptions) {
     return { upstream, target };
   }
 
+  /** Modelo em falta no Ollama -> o instalado que o substitui, para só o procurar uma vez. */
+  const replacements = new Map<string, string>();
+
   /** Tenta os providers por ordem de custo; um que esteja em baixo ou recuse o pedido passa a vez ao seguinte. */
   async function callOpenAI(req: IncomingMessage, body: ChatRequest, mode: RouteMode, tier: Tier, signal: AbortSignal) {
     const premium = premiumTarget();
@@ -302,11 +306,26 @@ export function startProxy(options: ProxyOptions) {
       const model = target.model ?? (isAutoModel(body.model) ? DEFAULT_MODELS[target.provider === "ollama" ? "ollama" : "openai"] : body.model);
       try {
         const url = apiUrl(target.baseUrl, "/chat/completions");
-        const init = { method: "POST", headers: openaiHeaders(req, target, isPremium), body: JSON.stringify({ ...body, model }) };
+        const send = (name: string) => {
+          const init = { method: "POST", headers: openaiHeaders(req, target, isPremium), body: JSON.stringify({ ...body, model: name }) };
+          return isLast ? fetch(url, { ...init, signal }) : fetchHeadersWithin(url, init, signal, limit);
+        };
         // Sem stream, os cabeçalhos só chegam com a resposta pronta; um modelo local pode demorar.
         const limit = target.provider === "ollama" ? 120_000 : 60_000;
-        const upstream = isLast ? await fetch(url, { ...init, signal }) : await fetchHeadersWithin(url, init, signal, limit);
-        if (upstream.ok || isLast) return { upstream, target: { ...target, model } };
+        let used = replacements.get(`${target.baseUrl} ${model}`) ?? model;
+        let upstream = await send(used);
+        // 404 do Ollama: o modelo não está instalado. Com `route: off` a pessoa quer mesmo aquele, e vê o erro.
+        if (upstream.status === 404 && target.provider === "ollama" && mode !== "off") {
+          const other = pickModel((await installedModels(target.baseUrl)) ?? []);
+          if (other && other !== used) {
+            await upstream.body?.cancel();
+            if (!options.quiet) console.warn(`MegaBrain: ${t(`${used} is not installed in Ollama, using ${other}`, `${used} não está instalado no Ollama, a usar ${other}`)}`);
+            replacements.set(`${target.baseUrl} ${model}`, other);
+            used = other;
+            upstream = await send(used);
+          }
+        }
+        if (upstream.ok || isLast) return { upstream, target: { ...target, model: used } };
         await upstream.body?.cancel();
         console.warn(`MegaBrain: ${target.provider} ${t("answered", "respondeu")} ${upstream.status}, ${t("trying the next provider", "a tentar o provider seguinte")}`);
       } catch (err) {

@@ -84,5 +84,13 @@ export async function ensureSchema(): Promise<void> {
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     )
   `;
+  await db`
+    CREATE TABLE IF NOT EXISTS error_log (
+      id BIGSERIAL PRIMARY KEY,
+      route TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )
+  `;
   await db`CREATE INDEX IF NOT EXISTS request_log_user_id_created_at_idx ON request_log(user_id, created_at DESC)`;
 }

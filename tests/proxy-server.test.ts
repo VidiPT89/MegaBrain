@@ -294,3 +294,27 @@ it("still answers when the data folder cannot be written", async () => {
   expect(answer(await chat(base, "olá"))).toBe("R1");
   expect(answer(await chat(base, "olá"))).toBe("R2");
 });
+
+it("uses an installed Ollama model when the wanted one is missing", async () => {
+  const models = [
+    { name: "big:latest", size: 9 },
+    { name: "nomic-embed-text:latest", size: 1 },
+    { name: "tiny:cloud", size: 0, remote_host: "https://ollama.com" },
+    { name: "gemma4:12b", size: 5 },
+  ];
+  respond = (res, _, { url, body }) => {
+    if (url === "/api/tags") return json(res, { models });
+    if (body.model !== "gemma4:12b") return json(res, { error: { message: "model not found" } }, 404);
+    json(res, { choices: [{ message: { content: "ok" }, finish_reason: "stop" }] });
+  };
+  const base = await proxy();
+  expect(answer(await chat(base, "olá"))).toBe("ok");
+  expect(answer(await chat(base, "adeus"))).toBe("ok");
+  // Só procura uma vez; o segundo pedido já vai direto ao modelo certo.
+  expect(seen.map((s) => s.body?.model ?? s.url)).toEqual(["qwen2.5-coder:7b", "/api/tags", "gemma4:12b", "gemma4:12b"]);
+});
+
+it("still reports the missing model when Ollama has none to offer", async () => {
+  respond = (res, _, { url }) => (url === "/api/tags" ? json(res, { models: [] }) : json(res, { error: { message: "not found" } }, 404));
+  expect((await chat(await proxy(), "olá")).status).toBe(404);
+});

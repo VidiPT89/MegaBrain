@@ -19,6 +19,7 @@ import {
 import { getUserApiKeys } from "./keys";
 import { PROVIDER_INFO, type Provider } from "./models";
 import { providerErrorMessage } from "./providerError";
+import { recordError } from "./errors";
 import { finishRequest, MAX_REQUESTS_PER_MINUTE, startRequest } from "./requestLog";
 import { apiUserId, requestT, unauthorized } from "./session";
 import { recordStats } from "./stats";
@@ -32,7 +33,7 @@ async function bestEffort<T>(label: string, work: Promise<T>): Promise<T | null>
   try {
     return await work;
   } catch (err) {
-    console.error(`${label} falhou:`, err);
+    await recordError(label, err);
     return null;
   }
 }
