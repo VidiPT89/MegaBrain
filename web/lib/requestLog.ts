@@ -19,7 +19,7 @@ export async function startRequest(userId: string, endpoint: string, model: stri
   return (rows[0]?.id as string | undefined) ?? null;
 }
 
-export interface RequestOutcome {
+interface RequestOutcome {
   provider: string;
   model: string;
   tier: string | null;

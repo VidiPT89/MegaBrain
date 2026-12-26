@@ -1,9 +1,8 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { getPrefs } from "@/lib/prefs";
+import { getPrefs, pageTitle } from "@/lib/prefs";
 import { Mark } from "../ui/Icon";
 
-export const metadata: Metadata = { title: "Privacy" };
+export const generateMetadata = () => pageTitle("Privacy", "Privacidade");
 
 export default async function PrivacyPage() {
   const { t } = await getPrefs();

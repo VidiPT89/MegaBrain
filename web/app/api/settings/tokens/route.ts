@@ -1,4 +1,4 @@
-import { readJson, sessionUserId, unauthorized } from "@/lib/session";
+import { readJson, requestT, sessionUserId, unauthorized } from "@/lib/session";
 import { createToken, listTokens, MAX_TOKENS, revokeToken } from "@/lib/tokens";
 
 // Só com sessão de browser: um token divulgado não pode servir para criar outros.
@@ -14,7 +14,10 @@ export async function POST(req: Request) {
   const { name } = await readJson<{ name: string }>(req);
   const label = typeof name === "string" ? name.trim().slice(0, 60) : "";
   const token = await createToken(userId, label || "Untitled");
-  if (!token) return Response.json({ error: `You can have up to ${MAX_TOKENS} tokens. Revoke one first.` }, { status: 400 });
+  if (!token) {
+    const error = requestT(req)(`You can have up to ${MAX_TOKENS} tokens. Revoke one first.`, `Podes ter até ${MAX_TOKENS} tokens. Revoga um primeiro.`);
+    return Response.json({ error }, { status: 400 });
+  }
   return Response.json({ token }, { headers: { "Cache-Control": "no-store" } });
 }
 

@@ -7,7 +7,7 @@ export const OPENAI_COMPATIBLE_BASE: Record<OpenAICompatible, string> = {
   openai: "https://api.openai.com/v1",
 };
 
-export interface Candidate {
+interface Candidate {
   provider: OpenAICompatible;
   model: string;
 }

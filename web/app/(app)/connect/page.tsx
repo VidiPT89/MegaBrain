@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+import { pageTitle } from "@/lib/prefs";
 import Connect from "./Connect";
 
-export const metadata: Metadata = { title: "Connect" };
+export const generateMetadata = () => pageTitle("Connect", "Ligar");
 
 export default function Page() {
   return <Connect />;

@@ -1,7 +1,7 @@
 import { encryptSecret } from "@/lib/crypto";
 import { sql } from "@/lib/db";
 import { isProvider } from "@/lib/models";
-import { readJson, sessionUserId, unauthorized } from "@/lib/session";
+import { readJson, requestT, sessionUserId, unauthorized } from "@/lib/session";
 
 export async function GET() {
   const userId = await sessionUserId();
@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   const key = typeof apiKey === "string" ? apiKey.trim() : "";
   if (!isProvider(provider)) return Response.json({ error: "Unknown provider." }, { status: 400 });
   // Só caracteres válidos num cabeçalho HTTP: uma chave colada com quebras de linha falharia em cada pedido.
-  if (!/^[\x21-\x7e]{8,500}$/.test(key)) return Response.json({ error: "That does not look like an API key." }, { status: 400 });
+  if (!/^[\x21-\x7e]{8,500}$/.test(key)) return Response.json({ error: requestT(req)("That does not look like an API key.", "Isso não parece uma chave de API.") }, { status: 400 });
 
   const encrypted = encryptSecret(key);
   await sql()`

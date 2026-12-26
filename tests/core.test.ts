@@ -40,12 +40,12 @@ describe("route", () => {
     ["Compare these two approaches and analyze the risks", "premium"],
     ["corrige este código:\n```js\nfunction f() {}\n```", "premium"],
     ["palavra ".repeat(80), "mid"],
-  ])("%s -> %s", (prompt, tier) => expect(route(prompt).tier).toBe(tier));
+  ])("%s -> %s", (prompt, tier) => expect(route(prompt)).toBe(tier));
 
   it("never sends tools, images or structured output to a small model", () => {
-    expect(routeRequest(ask("olá", { tools: [{ type: "function" }] })).tier).toBe("premium");
-    expect(routeRequest(ask([{ type: "image_url" }, { type: "text", text: "olá" }])).tier).toBe("premium");
-    expect(routeRequest(ask("olá", { response_format: { type: "json_object" } })).tier).toBe("premium");
+    expect(routeRequest(ask("olá", { tools: [{ type: "function" }] }))).toBe("premium");
+    expect(routeRequest(ask([{ type: "image_url" }, { type: "text", text: "olá" }]))).toBe("premium");
+    expect(routeRequest(ask("olá", { response_format: { type: "json_object" } }))).toBe("premium");
   });
 
   it("does not downgrade a long conversation because its last message is short", () => {
@@ -54,8 +54,8 @@ describe("route", () => {
       { role: "assistant", content: "ok" },
       { role: "user", content: "sim" },
     ];
-    expect(routeRequest({ model: "m", messages }).tier).toBe("premium");
-    expect(routeRequest({ model: "m", messages: [{ role: "user", content: "olá" }, ...messages.slice(1)] }).tier).toBe("mid");
+    expect(routeRequest({ model: "m", messages })).toBe("premium");
+    expect(routeRequest({ model: "m", messages: [{ role: "user", content: "olá" }, ...messages.slice(1)] })).toBe("mid");
   });
 });
 

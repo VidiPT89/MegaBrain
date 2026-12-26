@@ -1,8 +1,8 @@
 export { SemanticCache } from "./cache/semantic-cache.js";
 export type { CacheEntry, CacheMatch, CacheOptions } from "./cache/semantic-cache.js";
 export { route, routeRequest, cacheKey, costUsd } from "./core.js";
-export type { Tier, RouteDecision, ChatRequest, Usage } from "./core.js";
-export { resolveProvider, resolveProviders } from "./router/provider-router.js";
+export type { Tier, ChatRequest, Usage } from "./core.js";
+export { resolveProviders } from "./router/provider-router.js";
 export type { ProviderTarget } from "./router/provider-router.js";
 export { StatsTracker } from "./stats/tracker.js";
 export type { StatsSnapshot } from "./stats/tracker.js";

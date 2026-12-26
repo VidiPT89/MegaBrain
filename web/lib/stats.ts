@@ -10,7 +10,7 @@ export interface Stats {
   providerCacheReadTokens: number;
 }
 
-export interface StatsDelta {
+interface StatsDelta {
   tier?: Tier;
   cacheHit?: boolean;
   tokensSaved?: number;

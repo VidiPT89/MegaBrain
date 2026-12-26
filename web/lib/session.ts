@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import { sql } from "./db";
+import { translator, type Translate } from "./i18n";
 import { findTokenOwner } from "./tokens";
 
 /** Utilizador da sessão do browser. */
@@ -28,6 +29,11 @@ export function unauthorized(): Response {
     { error: { type: "authentication_error", message: "Not authenticated. Sign in, or send a MegaBrain token (mb_...)." } },
     { status: 401 },
   );
+}
+
+/** Idioma das mensagens: o cookie da interface; sem ele (SDKs), inglês. */
+export function requestT(req: Request): Translate {
+  return translator(/(?:^|;\s*)mb_lang=pt\b/.test(req.headers.get("cookie") ?? "") ? "pt" : "en");
 }
 
 /** Lê um corpo JSON sem rebentar com 500 quando vem mal formado. */

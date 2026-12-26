@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+import { pageTitle } from "@/lib/prefs";
 import Activity from "./Activity";
 
-export const metadata: Metadata = { title: "Activity" };
+export const generateMetadata = () => pageTitle("Activity", "Atividade");
 
 export default function Page() {
   return <Activity />;

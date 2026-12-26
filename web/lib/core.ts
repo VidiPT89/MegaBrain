@@ -65,12 +65,6 @@ export function estimateTokens(text: string): number {
 
 // ---------------------------------------------------------------- roteamento
 
-export interface RouteDecision {
-  tier: Tier;
-  reason: string;
-  estimatedTokens: number;
-}
-
 // Inícios de palavra, sem acentos: "analis" apanha analisa/análise, "analy" apanha analyze/analysis.
 const COMPLEX_RE =
   /\b(arquitet|architect|refactor|refator|design|porque|por que|why|compar|analis|analy|estrateg|strateg|trade-?off|debug|optimi[sz]|otimiz|prove|demonstra)/;
@@ -78,20 +72,14 @@ const SIMPLE_RE = /\b(traduz|translat|resum[eao]|summar|formata|format|lista|lis
 const CODE_RE = /```|\bfunction\b.*\(|\bconst \w+ ?=|\bclass \w+ ?[({:]|\bdef \w+\(|^\s*import .+/m;
 
 /** Classificação heurística por custo. Não chama nenhum modelo. */
-export function route(prompt: string): RouteDecision {
+export function route(prompt: string): Tier {
   const text = prompt.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const wordCount = text.split(/\s+/).filter(Boolean).length;
   const hasCode = CODE_RE.test(prompt);
-  const estimatedTokens = estimateTokens(prompt);
 
-  if (SIMPLE_RE.test(text) && wordCount < 60 && !hasCode) {
-    return { tier: "local", reason: "tarefa simples e curta (tradução/formatação/lista)", estimatedTokens };
-  }
-  if (COMPLEX_RE.test(text) || hasCode || wordCount > 200) {
-    return { tier: "premium", reason: "raciocínio complexo, código ou texto extenso", estimatedTokens };
-  }
-  if (wordCount < 40) return { tier: "local", reason: "pergunta curta e direta", estimatedTokens };
-  return { tier: "mid", reason: "complexidade intermédia", estimatedTokens };
+  if (SIMPLE_RE.test(text) && wordCount < 60 && !hasCode) return "local";
+  if (COMPLEX_RE.test(text) || hasCode || wordCount > 200) return "premium";
+  return wordCount < 40 ? "local" : "mid";
 }
 
 /**
@@ -99,23 +87,16 @@ export function route(prompt: string): RouteDecision {
  * sempre para premium (os modelos pequenos falham aí), e um "sim" no fim de uma
  * conversa longa não a pode mandar para o modelo mais fraco.
  */
-export function routeRequest(body: ChatRequest): RouteDecision {
-  const totalTokens = estimateTokens(body.messages.map(messageText).join("\n"));
+export function routeRequest(body: ChatRequest): Tier {
   const needsCapableModel =
     hasItems(body.tools) ||
     hasItems(body.functions) ||
     body.response_format !== undefined ||
     body.messages.some((m) => Array.isArray(m.content) && m.content.some((b) => b?.type !== "text"));
-  if (needsCapableModel) {
-    return { tier: "premium", reason: "usa ferramentas, imagens ou formato estruturado", estimatedTokens: totalTokens };
-  }
-  if (totalTokens > 4000) return { tier: "premium", reason: "contexto longo", estimatedTokens: totalTokens };
+  if (needsCapableModel || estimateTokens(body.messages.map(messageText).join("\n")) > 4000) return "premium";
 
-  const decision = route(lastUserText(body));
-  if (decision.tier === "local" && isMultiTurn(body.messages)) {
-    return { tier: "mid", reason: "continuação de uma conversa", estimatedTokens: totalTokens };
-  }
-  return { ...decision, estimatedTokens: totalTokens };
+  const tier = route(lastUserText(body));
+  return tier === "local" && isMultiTurn(body.messages) ? "mid" : tier;
 }
 
 function hasItems(value: unknown): boolean {

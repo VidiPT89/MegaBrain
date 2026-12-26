@@ -4,8 +4,14 @@ import { join } from "node:path";
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import type { Server } from "node:http";
+import { once } from "node:events";
+import type { AddressInfo } from "node:net";
+import { createInterface } from "node:readline";
+import { Readable } from "node:stream";
+import type { ReadableStream as WebStream } from "node:stream/web";
 import { SemanticCache } from "./cache/semantic-cache.js";
-import { DEFAULT_MODELS, estimateTokens, route } from "./core.js";
+import { DEFAULT_MODELS } from "./core.js";
+import { t } from "./i18n.js";
 import { StatsTracker } from "./stats/tracker.js";
 import { startProxy } from "./proxy/server.js";
 import { loadEnvFile } from "./proxy/env.js";
@@ -18,19 +24,36 @@ const cache = new SemanticCache(join(HOME, "cache.json"));
 const stats = new StatsTracker(join(HOME, "stats.json"));
 
 function printUsage(): void {
-  console.log(`megabrain <comando>
+  console.log(
+    t(
+      `megabrain <command>
+
+Commands:
+  start                 Run everything: Ollama (if needed), proxy and dashboard
+  ask "<question>"      Answer from the cache or the cheapest provider that fits
+  init                  Create a .env here (detects Ollama)
+  proxy [port]          Run only the OpenAI/Anthropic-compatible proxy (default 8787)
+  dashboard [port]      Run only the savings dashboard (default 4321)
+  stats [--json]        Show what you saved
+  cache clear           Delete the cached answers
+  --version             Show the installed version
+
+MEGABRAIN_LANG=pt mostra tudo em português.
+`,
+      `megabrain <comando>
 
 Comandos:
-  ask "<prompt>"        Verifica cache/tier para um prompt (não chama nenhum LLM)
-  remember "<prompt>" "<resposta>"   Guarda uma resposta no cache semântico
-  stats                 Mostra estatísticas de poupança
-  cache clear           Limpa o cache semântico
-  proxy [porta]         Inicia o proxy compatível com OpenAI/Anthropic (default porta 8787)
-  dashboard [porta]     Abre o dashboard visual de poupança (default porta 4321)
-  init                  Configura o .env (deteta Ollama) e mostra a primeira poupança
-  start                 Liga tudo de uma vez: Ollama (se preciso), proxy e dashboard
+  start                 Liga tudo: Ollama (se preciso), proxy e dashboard
+  ask "<pergunta>"      Responde pela cache ou pelo provider mais barato que serve
+  init                  Cria um .env nesta pasta (deteta o Ollama)
+  proxy [porta]         Liga só o proxy compatível com OpenAI/Anthropic (8787 por omissão)
+  dashboard [porta]     Liga só o dashboard de poupança (4321 por omissão)
+  stats [--json]        Mostra quanto poupaste
+  cache clear           Apaga as respostas em cache
   --version             Mostra a versão instalada
-`);
+`,
+    ),
+  );
 }
 
 async function isOllamaRunning(): Promise<boolean> {
@@ -50,13 +73,13 @@ function openBrowser(url: string): void {
 /** Um comando em falta (ollama por instalar, servidor sem browser) não pode deitar o proxy abaixo. */
 function spawnQuietly(command: string, args: string[]): void {
   const child = spawn(command, args, { detached: true, stdio: "ignore" });
-  child.on("error", () => console.warn(`Não foi possível executar "${command}".`));
+  child.on("error", () => console.warn(`${t("Could not run", "Não foi possível executar")} "${command}".`));
   child.unref();
 }
 
 function exitOnListenError(server: Server, port: number): void {
   server.on("error", (err: NodeJS.ErrnoException) => {
-    console.error(err.code === "EADDRINUSE" ? `A porta ${port} já está a ser usada.` : err.message);
+    console.error(err.code === "EADDRINUSE" ? t(`Port ${port} is already in use.`, `A porta ${port} já está a ser usada.`) : err.message);
     process.exit(1);
   });
 }
@@ -73,7 +96,7 @@ function parsePort(value: string | undefined, fallback: number): number {
   if (value === undefined) return fallback;
   const port = Number(value);
   if (Number.isInteger(port) && port > 0 && port < 65536) return port;
-  console.error(`Porta inválida: ${value}`);
+  console.error(`${t("Invalid port", "Porta inválida")}: ${value}`);
   process.exit(1);
 }
 
@@ -98,40 +121,37 @@ async function cmdInit(): Promise<void> {
   if (!existsSync(envPath)) {
     const lines = ollamaUp
       ? [
-          "# MegaBrain: Ollama local detetado, a usar por omissão (grátis, sem chave)",
+          t("# MegaBrain: local Ollama found, used by default (free, no key)", "# MegaBrain: Ollama local detetado, a usar por omissão (grátis, sem chave)"),
           "MEGABRAIN_OPENAI_BASE_URL=http://localhost:11434",
           "OPENAI_API_KEY=ollama",
           `MEGABRAIN_LOCAL_MODEL=${model ?? DEFAULT_MODELS.ollama}`,
           `MEGABRAIN_PREMIUM_MODEL=${model ?? DEFAULT_MODELS.ollama}`,
         ]
       : [
-          "# MegaBrain: Ollama não detetado. Instala com `brew install ollama` ou preenche uma chave paga abaixo.",
+          t("# MegaBrain: Ollama not found. Install it from https://ollama.com or fill in a key below.", "# MegaBrain: Ollama não detetado. Instala-o em https://ollama.com ou preenche uma chave abaixo."),
           "# OPENAI_API_KEY=sk-...",
           "# ANTHROPIC_API_KEY=sk-ant-...",
-          "# Tiers mid mais baratos (opcional): MEGABRAIN_GROQ_API_KEY / MEGABRAIN_GEMINI_API_KEY",
+          t("# Free tiers, no credit card:", "# Planos gratuitos, sem cartão de crédito:"),
+          "# MEGABRAIN_GROQ_API_KEY=gsk_...",
+          "# MEGABRAIN_GEMINI_API_KEY=AIza...",
         ];
     writeFileSync(envPath, lines.join("\n") + "\n", { mode: 0o600 });
-    console.log(`.env criado em ${envPath}`);
+    console.log(`${t("Created", "Criado")}: ${envPath}`);
   } else {
-    console.log(`.env já existe em ${envPath}, não foi alterado.`);
+    console.log(`${t("Already there, not changed", "Já existe, não foi alterado")}: ${envPath}`);
   }
 
-  console.log(ollamaUp ? "Ollama local: a correr ✅" : "Ollama local: não detetado (opcional, mas grátis)");
-  if (ollamaUp && !model) console.log(`Falta um modelo: corre \`ollama pull ${DEFAULT_MODELS.ollama}\`.`);
+  console.log(ollamaUp ? t("Ollama: running", "Ollama: a correr") : t("Ollama: not found (optional, free)", "Ollama: não detetado (opcional, grátis)"));
+  if (ollamaUp && !model) console.log(`${t("It has no model yet. Run", "Falta um modelo. Corre")}: ollama pull ${DEFAULT_MODELS.ollama}`);
 
-  const sample = "resume isto: o MegaBrain acabou de ser configurado";
-  const decision = route(sample);
-  console.log(`\nTeste com um pedido de exemplo: "${sample}"`);
-  console.log(`  tier recomendado: ${decision.tier} (${decision.reason})`);
-  console.log(`  tokens estimados: ~${decision.estimatedTokens}`);
-  console.log(`\nPróximo passo: \`megabrain start\` liga o proxy + dashboard e mostra a poupança ao vivo.`);
+  console.log(`\n${t("Next: `megabrain start` runs the proxy and the dashboard.", "A seguir: `megabrain start` liga o proxy e o dashboard.")}`);
 }
 
 async function cmdStart(): Promise<void> {
   const usingLocalOllama = (process.env.MEGABRAIN_OPENAI_BASE_URL ?? "").includes("localhost:11434");
 
   if (usingLocalOllama && !(await isOllamaRunning())) {
-    console.log("A ligar o Ollama local...");
+    console.log(t("Starting Ollama...", "A ligar o Ollama..."));
     spawnQuietly("ollama", ["serve"]);
     await new Promise((resolve) => setTimeout(resolve, 1500));
   }
@@ -139,40 +159,60 @@ async function cmdStart(): Promise<void> {
   runProxy(8787);
   runDashboard(4321);
 
-  console.log("\nMegaBrain está pronto:");
+  console.log(t("\nMegaBrain is ready:", "\nO MegaBrain está pronto:"));
   console.log("  Proxy:     http://localhost:8787");
   console.log("  Dashboard: http://localhost:4321\n");
 
   openBrowser("http://localhost:4321");
 }
 
+/** Passa pelo mesmo proxy que as apps usam: mesma cache, mesmo roteamento, mesmas estatísticas. */
 async function cmdAsk(prompt: string): Promise<void> {
-  const cached = await cache.find(prompt);
-  if (cached) {
-    stats.recordCacheHit(estimateTokens(prompt) + estimateTokens(cached.entry.response));
-    console.log(`[cache hit via ${cached.method}] similaridade=${cached.similarity.toFixed(2)}`);
-    console.log(cached.entry.response);
-    return;
+  const started = performance.now();
+  const server = startProxy({ port: 0, host: "127.0.0.1", quiet: true });
+  try {
+    await once(server, "listening");
+    const res = await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}/v1/chat/completions`, {
+      method: "POST",
+      body: JSON.stringify({ model: "auto", stream: true, messages: [{ role: "user", content: prompt }] }),
+    });
+    if (!res.ok || !res.body) {
+      const detail = (await res.text()).slice(0, 300);
+      throw new Error(
+        `${t("No provider answered. Start Ollama, or add a key to .env.", "Nenhum provider respondeu. Liga o Ollama ou põe uma chave no .env.")}\n${detail}`,
+      );
+    }
+    const lines = createInterface({ input: Readable.fromWeb(res.body as WebStream) });
+    for await (const line of lines) {
+      if (line.startsWith("data: {")) process.stdout.write(JSON.parse(line.slice(6)).choices?.[0]?.delta?.content ?? "");
+    }
+    const from = res.headers.get("x-megabrain-provider") ?? "cache";
+    console.log();
+    // Em stderr, para `megabrain ask ... > ficheiro` guardar só a resposta.
+    console.error(`\n[${from}, ${((performance.now() - started) / 1000).toFixed(2)} s]`);
+  } finally {
+    server.close();
+    server.closeAllConnections();
   }
-
-  const decision = route(prompt);
-  stats.recordRoute(decision.tier);
-  console.log(`[cache miss] tier recomendado: ${decision.tier} (${decision.reason})`);
-  console.log(`tokens estimados: ~${decision.estimatedTokens}`);
 }
 
-async function cmdRemember(prompt: string, response: string): Promise<void> {
-  await cache.store(prompt, response);
-  console.log(`Guardado no cache. Total de entradas: ${cache.size}`);
-}
-
-function cmdStats(): void {
-  console.log(JSON.stringify(stats.snapshot(), null, 2));
+function cmdStats(asJson: boolean): void {
+  const data = stats.snapshot();
+  if (asJson) return console.log(JSON.stringify(data, null, 2));
+  const rate = data.totalRequests ? Math.round((data.cacheHits / data.totalRequests) * 100) : 0;
+  const rows: [string, string][] = [
+    [t("Estimated savings", "Poupança estimada"), `$${data.costSavedUsd.toFixed(data.costSavedUsd < 1 ? 4 : 2)}`],
+    [t("Requests", "Pedidos"), String(data.totalRequests)],
+    [t("From cache", "Da cache"), `${data.cacheHits} (${rate}%)`],
+    [t("Tokens not paid again", "Tokens não pagos de novo"), String(data.tokensSavedEstimate)],
+    ...Object.entries(data.providerCounts).map(([name, count]): [string, string] => [`  ${name}`, String(count)]),
+  ];
+  for (const [label, value] of rows) console.log(`${label.padEnd(26)}${value}`);
 }
 
 function cmdCacheClear(): void {
   cache.clear();
-  console.log("Cache limpo.");
+  console.log(t("Cache cleared.", "Cache limpa."));
 }
 
 async function main(): Promise<void> {
@@ -182,11 +222,8 @@ async function main(): Promise<void> {
     case "ask":
       args[0] ? await cmdAsk(args[0]) : printUsage();
       break;
-    case "remember":
-      args[0] && args[1] ? await cmdRemember(args[0], args[1]) : printUsage();
-      break;
     case "stats":
-      cmdStats();
+      cmdStats(args.includes("--json"));
       break;
     case "cache":
       args[0] === "clear" ? cmdCacheClear() : printUsage();
@@ -214,7 +251,7 @@ async function main(): Promise<void> {
       printUsage();
       break;
     default:
-      console.error(`Comando desconhecido: ${command}\n`);
+      console.error(`${t("Unknown command", "Comando desconhecido")}: ${command}\n`);
       printUsage();
       process.exitCode = 1;
   }

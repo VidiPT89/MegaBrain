@@ -20,7 +20,7 @@ import { getUserApiKeys } from "./keys";
 import { PROVIDER_INFO, type Provider } from "./models";
 import { providerErrorMessage } from "./providerError";
 import { finishRequest, MAX_REQUESTS_PER_MINUTE, startRequest } from "./requestLog";
-import { apiUserId, unauthorized } from "./session";
+import { apiUserId, requestT, unauthorized } from "./session";
 import { recordStats } from "./stats";
 
 function errorResponse(status: number, message: string, detail?: unknown): Response {
@@ -117,7 +117,10 @@ export async function handleChat(req: Request, format: ApiFormat): Promise<Respo
   const endpoint = format === "openai" ? "chat/completions" : "messages";
   const requestId = await startRequest(userId, endpoint, body.model);
   if (!requestId) {
-    return errorResponse(429, `Too many requests: the limit is ${MAX_REQUESTS_PER_MINUTE} per minute. Wait a moment and try again.`);
+    return errorResponse(429, requestT(req)(
+        `Too many requests: the limit is ${MAX_REQUESTS_PER_MINUTE} per minute. Wait a moment and try again.`,
+        `Demasiados pedidos: o limite é ${MAX_REQUESTS_PER_MINUTE} por minuto. Espera um pouco e tenta de novo.`,
+      ));
   }
 
   const cacheable = isCacheableRequest(body) && req.headers.get("x-megabrain-cache") !== "off";
@@ -139,14 +142,14 @@ export async function handleChat(req: Request, format: ApiFormat): Promise<Respo
     });
   }
 
-  const { tier } = routeRequest(body);
+  const tier = routeRequest(body);
   const keys = await getUserApiKeys(userId);
   let upstream: Upstream | Response;
   try {
     upstream = format === "openai" ? await callOpenAI(req, body, tier, keys) : await callAnthropic(req, body, keys.anthropic);
   } catch (err) {
     console.error("provider inacessível:", err);
-    upstream = errorResponse(502, "Could not reach the provider. Try again shortly.");
+    upstream = errorResponse(502, requestT(req)("Could not reach the provider. Try again shortly.", "Não foi possível contactar o provider. Tenta de novo daqui a pouco."));
   }
   if (upstream instanceof Response) return upstream;
 
@@ -180,7 +183,7 @@ export async function handleChat(req: Request, format: ApiFormat): Promise<Respo
   if (!response.ok) {
     const detail = await response.text();
     after(() => finish(false));
-    const res = errorResponse(response.status, providerErrorMessage(response.status, detail), detail.slice(0, 2000));
+    const res = errorResponse(response.status, providerErrorMessage(response.status, detail, requestT(req)), detail.slice(0, 2000));
     const retryAfter = response.headers.get("retry-after");
     if (retryAfter) res.headers.set("Retry-After", retryAfter);
     return res;
@@ -215,7 +218,10 @@ async function callOpenAI(
   const candidates = wanted.filter((c) => keys[c.provider]);
   if (candidates.length === 0) {
     const names = wanted.map((c) => PROVIDER_INFO[c.provider].label).join(", ");
-    return errorResponse(400, `No usable ${names} key for model "${body.model}". Add one in Settings.`);
+    return errorResponse(400, requestT(req)(
+        `No usable ${names} key for model "${body.model}". Add one in Settings.`,
+        `Falta uma chave ${names} para o modelo "${body.model}". Adiciona-a nas Definições.`,
+      ));
   }
 
   for (const [i, { provider, model }] of candidates.entries()) {
@@ -240,7 +246,7 @@ async function callOpenAI(
 }
 
 async function callAnthropic(req: Request, body: ChatRequest, apiKey: string | undefined): Promise<Upstream | Response> {
-  if (!apiKey) return errorResponse(400, "No usable Anthropic key. Add one in Settings.");
+  if (!apiKey) return errorResponse(400, requestT(req)("No usable Anthropic key. Add one in Settings.", "Falta uma chave Anthropic. Adiciona-a nas Definições."));
   const response = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: anthropicHeaders(req, apiKey),
@@ -255,7 +261,7 @@ export async function handleCountTokens(req: Request): Promise<Response> {
   const userId = await apiUserId(req);
   if (!userId) return unauthorized();
   const { anthropic } = await getUserApiKeys(userId);
-  if (!anthropic) return errorResponse(400, "No usable Anthropic key. Add one in Settings.");
+  if (!anthropic) return errorResponse(400, requestT(req)("No usable Anthropic key. Add one in Settings.", "Falta uma chave Anthropic. Adiciona-a nas Definições."));
   const response = await fetch("https://api.anthropic.com/v1/messages/count_tokens", {
     method: "POST",
     headers: anthropicHeaders(req, anthropic),

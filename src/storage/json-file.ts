@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, renameSync, rmdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { t } from "../i18n.js";
 
 const LOCK_STALE_MS = 2000;
 
@@ -33,7 +34,7 @@ export class JsonFile<T> {
       } catch {
         const backup = `${this.path}.corrupt-${Date.now()}`;
         renameSync(this.path, backup);
-        console.error(`MegaBrain: ${this.path} estava corrompido e foi guardado em ${backup}`);
+        console.error(`MegaBrain: ${this.path} ${t("was corrupted and was moved to", "estava corrompido e foi guardado em")} ${backup}`);
       }
     }
     this.value = this.parse(raw);

@@ -66,8 +66,3 @@ export function resolveProviders(tier: Tier, clientHasAuth = false, env: Env = p
   if (tier === "mid") return [...free, ...(premiumTargets.length ? premiumTargets : [local])];
   return premiumTargets.length ? premiumTargets : [...free, local];
 }
-
-/** Primeira escolha para o tier. */
-export function resolveProvider(tier: Tier): ProviderTarget {
-  return resolveProviders(tier)[0];
-}

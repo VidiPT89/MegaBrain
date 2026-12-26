@@ -3,11 +3,12 @@ import type { Usage } from "../core.js";
 import { getEmbedding, cosineSimilarityArray } from "./embeddings.js";
 
 export interface CacheEntry {
-  /** Hash exato do pedido (ver cacheKey em core.ts). Ausente nas entradas criadas com `remember`. */
-  key?: string;
+  /** Hash exato do pedido (ver cacheKey em core.ts). */
+  key: string;
   /** Hash de tudo menos a pergunta; duas perguntas só são comparadas dentro do mesmo contexto. */
   context?: string;
-  prompt: string;
+  /** Só é guardado, com o contexto e o embedding, quando a comparação por semelhança está ligada. */
+  prompt?: string;
   embedding?: number[];
   response: string;
   usage?: Usage;
@@ -23,7 +24,6 @@ export interface CacheMatch {
 
 export interface CacheOptions {
   embeddingThreshold?: number;
-  /** Validade das respostas vindas do proxy. As de `remember` não expiram. */
   ttlHours?: number;
   maxEntries?: number;
 }
@@ -72,7 +72,7 @@ export class SemanticCache {
   private embeddingRetryAt = 0;
 
   constructor(filePath: string, options: CacheOptions = {}) {
-    this.file = new JsonFile(filePath, (raw) => (Array.isArray(raw) ? (raw as CacheEntry[]) : []));
+    this.file = new JsonFile(filePath, (raw) => (Array.isArray(raw) ? (raw as CacheEntry[]).filter((e) => e?.key) : []));
     this.embeddingThreshold = options.embeddingThreshold ?? 0.93;
     this.ttlMs = (options.ttlHours ?? 168) * 3_600_000;
     this.maxEntries = options.maxEntries ?? 1000;
@@ -84,7 +84,7 @@ export class SemanticCache {
 
   private fresh(entries: CacheEntry[]): CacheEntry[] {
     const oldest = Date.now() - this.ttlMs;
-    return entries.filter((e) => !e.key || Date.parse(e.createdAt) >= oldest);
+    return entries.filter((e) => Date.parse(e.createdAt) >= oldest);
   }
 
   private async tryGetEmbedding(text: string): Promise<number[] | null> {
@@ -104,10 +104,11 @@ export class SemanticCache {
   }
 
   /** Procura por semelhança. Heurístico: pode confundir perguntas muito próximas. */
-  async find(prompt: string, context?: string): Promise<CacheMatch | null> {
+  async find(prompt: string, context: string): Promise<CacheMatch | null> {
     const critical = criticalTokens(prompt);
     const candidates = this.entries().filter(
-      (e) => e.context === context && criticalTokens(e.prompt) === critical && sameOrder(e.prompt, prompt),
+      (e): e is CacheEntry & { prompt: string } =>
+        e.prompt !== undefined && e.context === context && criticalTokens(e.prompt) === critical && sameOrder(e.prompt, prompt),
     );
     if (candidates.length === 0) return null;
 
@@ -128,29 +129,17 @@ export class SemanticCache {
     return best;
   }
 
-  async store(
-    prompt: string,
-    response: string,
-    extra: Pick<CacheEntry, "key" | "context" | "usage"> & { embed?: boolean } = {},
-  ): Promise<void> {
-    const { embed = true, ...fields } = extra;
-    const entry: CacheEntry = {
-      ...fields,
-      prompt,
-      response,
-      createdAt: new Date().toISOString(),
-      hits: 0,
-    };
-    const isSame = (e: CacheEntry) => (fields.key ? e.key === fields.key : e.key === undefined && e.prompt === prompt);
-    this.file.update((all) => [...this.fresh(all).filter((e) => !isSame(e)), entry].slice(-this.maxEntries));
-    if (!embed) return;
+  async store(fields: Pick<CacheEntry, "key" | "response" | "usage" | "context" | "prompt">): Promise<void> {
+    const entry: CacheEntry = { ...fields, createdAt: new Date().toISOString(), hits: 0 };
+    this.file.update((all) => [...this.fresh(all).filter((e) => e.key !== entry.key), entry].slice(-this.maxEntries));
+    if (!entry.prompt) return;
 
     // Só depois de gravar: um pedido igual não tem de esperar. O prazo é longo porque
     // cancelar cedo aborta o arranque do modelo, e ele nunca chegaria a ficar carregado.
-    const embedding = await getEmbedding(prompt, 30_000);
+    const embedding = await getEmbedding(entry.prompt, 30_000);
     if (!embedding) return;
     this.embeddingRetryAt = 0;
-    this.file.update((all) => all.map((e) => (isSame(e) && e.createdAt === entry.createdAt ? { ...e, embedding } : e)));
+    this.file.update((all) => all.map((e) => (e.key === entry.key && e.createdAt === entry.createdAt ? { ...e, embedding } : e)));
   }
 
   clear(): void {

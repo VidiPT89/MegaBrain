@@ -18,8 +18,8 @@ function demo(t: Translate): { ends: string[]; scenarios: Scenario[] } {
   const ends = ["Cache", ...providers.map((p) => PROVIDER_INFO[p].label)];
   const easy = t("Translate “good morning” to French", "Traduz “bom dia” para francês");
   const hard = t("Design the architecture of a payments system", "Desenha a arquitetura de um sistema de pagamentos");
-  const [first, second] = candidatesFor("auto", route(easy).tier);
-  const [best] = candidatesFor("auto", route(hard).tier);
+  const [first, second] = candidatesFor("auto", route(easy));
+  const [best] = candidatesFor("auto", route(hard));
   const endOf = (c: { provider: (typeof providers)[number] }) => providers.indexOf(c.provider) + 1;
   const name = (c: { provider: (typeof providers)[number] }) => PROVIDER_INFO[c.provider].label;
   return {

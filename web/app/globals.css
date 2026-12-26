@@ -260,6 +260,7 @@ svg { flex: none; }
 .footer > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 28px; font-weight: 600; }
 .footer nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 .prose { max-width: 720px; margin: 0 auto; padding: 32px 20px 80px; display: grid; gap: 30px; }
+.prose > .btn { justify-self: start; }
 .prose section { display: grid; gap: 10px; }
 .prose li { padding-left: 18px; position: relative; }
 .prose li::before { content: ""; position: absolute; left: 0; top: 10px; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }

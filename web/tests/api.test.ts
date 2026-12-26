@@ -334,3 +334,9 @@ it("limits the history and the chart period to sane values", async () => {
   const days = async (q: string) => (await (await seriesRoute.GET(get(q))).json()).points.length;
   expect([await days("?days=30"), await days("?days=9999"), await days("?days=x")]).toEqual([30, 90, 14]);
 });
+
+it("answers errors in the language of the interface", async () => {
+  const pt = await chat("olá", {}, { cookie: "a=1; mb_lang=pt" });
+  expect(pt.data.error.message).toContain("Falta uma chave OpenAI");
+  expect((await chat("olá")).data.error.message).toContain("Add one in Settings");
+});

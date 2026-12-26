@@ -25,8 +25,8 @@ describe("SemanticCache with real embeddings (skipped if no embeddings server is
     const wrap = (step: string) =>
       `Objetivo geral: escreve um plano\nExecuta apenas este passo e devolve o resultado, nada mais:\nPasso: ${step}`;
 
-    await cache.store(wrap("Defina metas mensais claras."), "resposta do passo 1");
-    const match = await cache.find(wrap("Ouça música de guitarra para desenvolver o seu estilo."));
+    await cache.store({ key: "k", context: "c", prompt: wrap("Defina metas mensais claras."), response: "resposta do passo 1" });
+    const match = await cache.find(wrap("Ouça música de guitarra para desenvolver o seu estilo."), "c");
 
     expect(match).toBeNull();
   });

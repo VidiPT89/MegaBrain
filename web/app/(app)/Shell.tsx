@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Translate } from "@/lib/i18n";
 import Icon, { Mark, type IconName } from "../ui/Icon";
 import { useApp } from "../ui/Providers";
@@ -15,12 +15,15 @@ const pages = (t: Translate): { href: string; icon: IconName; label: string }[] 
   { href: "/settings", icon: "settings", label: t("Settings", "Definições") },
 ];
 
+const never = () => () => {};
+
 const SignOut = createContext<() => Promise<void>>(async () => {});
 export const useSignOut = () => useContext(SignOut);
 
 export default function Shell({ name, signOut, children }: { name: string; signOut: () => Promise<void>; children: React.ReactNode }) {
   const { t } = useApp();
   const pathname = usePathname();
+  const shortcut = useSyncExternalStore(never, () => (/Mac|iP/.test(navigator.platform) ? "⌘K" : "Ctrl K"), () => "⌘K");
   const palette = useRef<HTMLDialogElement>(null);
   const open = () => palette.current?.showModal();
 
@@ -51,7 +54,7 @@ export default function Shell({ name, signOut, children }: { name: string; signO
             <Mark /> MegaBrain
           </Link>
           <button type="button" className="find" onClick={open}>
-            <Icon name="search" size={18} /> {t("Search", "Pesquisar")} <kbd>⌘K</kbd>
+            <Icon name="search" size={18} /> {t("Search", "Pesquisar")} <kbd>{shortcut}</kbd>
           </button>
           <nav className="nav" aria-label={t("Main", "Principal")}>
             {pages(t).map((page) => (

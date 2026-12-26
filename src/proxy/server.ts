@@ -26,6 +26,7 @@ import {
 } from "../core.js";
 import { premiumTarget, resolveProviders, type ProviderTarget } from "../router/provider-router.js";
 import { StatsTracker } from "../stats/tracker.js";
+import { t } from "../i18n.js";
 import { isTrustedRequest, listenHost, requestPath } from "./guard.js";
 
 const MAX_BODY_BYTES = 50 * 1024 * 1024;
@@ -69,7 +70,7 @@ function bestEffort<T>(work: () => T): T | null {
   try {
     return work();
   } catch (err) {
-    console.error(`MegaBrain: falha nos ficheiros locais: ${(err as Error).message}`);
+    console.error(`MegaBrain: ${t("local files failed", "falha nos ficheiros locais")}: ${(err as Error).message}`);
     return null;
   }
 }
@@ -125,6 +126,8 @@ export interface ProxyOptions {
   host?: string;
   /** Pasta dos dados; por omissão `~/.megabrain`. */
   home?: string;
+  /** Não escreve nada ao arrancar. */
+  quiet?: boolean;
 }
 
 type RouteMode = Tier | "auto" | "off";
@@ -226,8 +229,7 @@ export function startProxy(options: ProxyOptions) {
       return;
     }
 
-    const decision = routeRequest(body);
-    const tier: Tier = mode === "auto" || mode === "off" ? decision.tier : mode;
+    const tier: Tier = mode === "auto" || mode === "off" ? routeRequest(body) : mode;
     bestEffort(() => stats.recordRoute(tier));
 
     const { upstream, target } =
@@ -269,10 +271,9 @@ export function startProxy(options: ProxyOptions) {
       bestEffort(() => stats.recordUsage(savedUsd(chat.model, servedBy, usage), format === "anthropic" ? usage.cacheRead : 0));
     }
     if (cacheable && reusable) {
-      const prompt = context ? lastUserText(body) : "";
       await cache
-        .store(prompt, text, { key, context, usage: usage ?? undefined, embed: Boolean(context) })
-        .catch((err: Error) => console.error(`MegaBrain: não foi possível guardar em cache: ${err.message}`));
+        .store({ key, response: text, usage: usage ?? undefined, ...(context && { context, prompt: lastUserText(body) }) })
+        .catch((err: Error) => console.error(`MegaBrain: ${t("could not write the cache", "não foi possível guardar em cache")}: ${err.message}`));
     }
   }
 
@@ -307,24 +308,25 @@ export function startProxy(options: ProxyOptions) {
         const upstream = isLast ? await fetch(url, { ...init, signal }) : await fetchHeadersWithin(url, init, signal, limit);
         if (upstream.ok || isLast) return { upstream, target: { ...target, model } };
         await upstream.body?.cancel();
-        console.warn(`MegaBrain: ${target.provider} respondeu ${upstream.status}, a tentar o provider seguinte`);
+        console.warn(`MegaBrain: ${target.provider} ${t("answered", "respondeu")} ${upstream.status}, ${t("trying the next provider", "a tentar o provider seguinte")}`);
       } catch (err) {
         if (signal.aborted || isLast) throw err;
         lastError = err;
-        console.warn(`MegaBrain: ${target.provider} inacessível, a tentar o provider seguinte`);
+        console.warn(`MegaBrain: ${target.provider} ${t("is unreachable, trying the next provider", "inacessível, a tentar o provider seguinte")}`);
       }
     }
     throw lastError ?? new HttpError(502, "no provider configured");
   }
 
   server.listen(options.port, host, () => {
-    console.log(`MegaBrain proxy a correr em http://localhost:${options.port}`);
-    console.log(`  POST /v1/chat/completions (providers a tentar, por ordem):`);
+    if (options.quiet) return;
+    console.log(`${t("MegaBrain proxy running at", "Proxy MegaBrain a correr em")} http://localhost:${options.port}`);
+    console.log(`  POST /v1/chat/completions (${t("providers to try, in order", "providers a tentar, por ordem")}):`);
     for (const tier of ["local", "mid", "premium"] as const) {
       console.log(`    ${tier.padEnd(7)} -> ${resolveProviders(tier).map((t) => t.provider).join(" -> ")}`);
     }
     console.log(`  POST /v1/messages -> ${anthropicBaseUrl()}`);
-    console.log(`  Cache: ${cacheDisabled ? "desligada" : semantic ? "exata + semântica (heurística)" : "exata"}`);
+    console.log(`  Cache: ${cacheDisabled ? t("off", "desligada") : semantic ? t("exact + similarity (heuristic)", "exata + semelhança (heurística)") : t("exact", "exata")}`);
   });
 
   return server;

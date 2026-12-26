@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://megabrain.ividi.dev"),
   title: { default: "MegaBrain", template: "%s · MegaBrain" },
   description: "Cut your LLM spend with your own API keys: response caching, cost-tier routing and a live savings dashboard.",
-  openGraph: { type: "website", siteName: "MegaBrain", url: "/", images: ["/icon.png"] },
+  openGraph: { type: "website", siteName: "MegaBrain", url: "/" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };

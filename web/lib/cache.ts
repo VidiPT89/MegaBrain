@@ -4,7 +4,7 @@ import { sql } from "./db";
 
 const TTL_DAYS = 7;
 
-export interface CachedResponse {
+interface CachedResponse {
   response: string;
   usage: Usage;
 }

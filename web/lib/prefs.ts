@@ -9,3 +9,7 @@ export async function getPrefs() {
   const theme: Theme = saved === "light" || saved === "dark" ? saved : "system";
   return { lang, theme, t: translator(lang) };
 }
+
+export async function pageTitle(en: string, pt: string) {
+  return { title: (await getPrefs()).t(en, pt) };
+}

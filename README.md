@@ -21,7 +21,7 @@ Point an OpenAI or Anthropic SDK's `base_url` at MegaBrain instead of the real p
 - 📊 Live dashboard: estimated dollars and tokens saved, cache hit rate, tier and provider distribution
 - 🔒 Local by default: listens on `127.0.0.1` only and refuses requests from other websites
 - 🌗 English / Portuguese and system / light / dark theme, in Settings
-- 💻 CLI standalone mode: `ask`, `remember`, `stats`, `cache clear` without running a server
+- 💻 `megabrain ask "..."` answers in the terminal through the same cache and routing, and `megabrain stats` shows what you saved
 - 🆓 Works fully offline and free against a local Ollama instance, no API key needed
 
 ## 🛠️ Tech Stack
@@ -142,6 +142,7 @@ Read from `.env` in the current folder, then from `~/.megabrain/.env`.
 | `MEGABRAIN_CACHE_TTL_HOURS` | `168` | How long answers are reused |
 | `MEGABRAIN_DISABLE_CACHE`, `MEGABRAIN_DISABLE_PROMPT_CACHING` | `false` | Turn either cache off |
 | `MEGABRAIN_SEMANTIC_CACHE` | `false` | Also match reworded questions (heuristic) |
+| `MEGABRAIN_LANG` | `en` | `pt` shows the CLI in Portuguese |
 | `MEGABRAIN_HOST` | `127.0.0.1` | Listen address. Anyone who can reach it can spend your keys |
 
 Dollar savings are estimates: token usage reported by the provider, priced with the public price lists in `src/core.ts`, compared with the model the client asked for. Unknown models count as zero.

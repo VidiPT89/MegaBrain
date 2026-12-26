@@ -16,6 +16,8 @@ interface Turn {
   prompt: string;
   model: string;
   text: string;
+  /** Pergunta repetida: não conta para o histórico, para a conversa não ficar com voltas duplicadas. */
+  repeat: boolean;
   state: "waiting" | "done" | "failed" | "stopped";
   answeredBy?: string;
   cached?: boolean;
@@ -34,11 +36,16 @@ export default function Playground() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const nextId = useRef(1);
   const abort = useRef<AbortController>(null);
-  const end = useRef<HTMLDivElement>(null);
+  const thread = useRef<HTMLDivElement>(null);
+  const followedTo = useRef(0);
   const busy = turns.some((turn) => turn.state === "waiting");
 
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
+    // Acompanha a resposta, exceto se a pessoa subiu para ler; ao voltar ao fundo, volta a acompanhar.
+    const el = thread.current;
+    if (!el || el.scrollTop < followedTo.current - 4) return;
+    el.scrollTop = el.scrollHeight;
+    followedTo.current = el.scrollTop;
   }, [turns]);
   useEffect(() => () => abort.current?.abort(), []);
 
@@ -47,19 +54,20 @@ export default function Playground() {
   const model = chosen || (hasAuto ? "auto" : (providers[0] && PROVIDER_INFO[providers[0]].models[0].id));
 
   /** `history` são as voltas anteriores a enviar com o pedido. */
-  async function send(text: string, history: Turn[], usedModel: string) {
+  async function send(text: string, history: Turn[], usedModel: string, repeat = false) {
     if (!text.trim() || !usedModel || busy) return;
     const id = nextId.current++;
+    followedTo.current = 0;
     const update = (change: (turn: Turn) => Partial<Turn>) =>
       setTurns((all) => all.map((turn) => (turn.id === id ? { ...turn, ...change(turn) } : turn)));
-    setTurns((all) => [...all, { id, prompt: text, model: usedModel, text: "", state: "waiting" }]);
+    setTurns((all) => [...all, { id, prompt: text, model: usedModel, text: "", repeat, state: "waiting" }]);
 
     const controller = new AbortController();
     abort.current = controller;
     const started = performance.now();
     const claude = isClaude(usedModel);
     const messages = [
-      ...history.filter((h) => h.state === "done" && h.text).flatMap((h) => [
+      ...history.filter((h) => h.state === "done" && !h.repeat).flatMap((h) => [
         { role: "user", content: h.prompt },
         { role: "assistant", content: h.text },
       ]),
@@ -142,7 +150,10 @@ export default function Playground() {
         )}
       </header>
 
-      <div className="thread" tabIndex={0} role="log" aria-label={t("Conversation", "Conversa")} aria-busy={busy}>
+      <div
+        ref={thread}
+        className="thread"
+        tabIndex={0} role="log" aria-label={t("Conversation", "Conversa")} aria-busy={busy}>
         {turns.length === 0 && (
           <div className="empty">
             <p>{t("Ask something, then ask it again to see the cache answer.", "Faz uma pergunta e depois repete-a para veres a cache a responder.")}</p>
@@ -174,7 +185,7 @@ export default function Playground() {
                       <CopyButton text={turn.text} />
                     </>
                   )}
-                  <button type="button" className="btn quiet small" disabled={busy} onClick={() => send(turn.prompt, turns.slice(0, i), turn.model)}>
+                  <button type="button" className="btn quiet small" disabled={busy} onClick={() => send(turn.prompt, turns.slice(0, i), turn.model, true)}>
                     <Icon name="repeat" size={16} /> {t("Ask again", "Perguntar de novo")}
                   </button>
                 </div>
@@ -182,7 +193,6 @@ export default function Playground() {
             </div>
           </article>
         ))}
-        <div ref={end} />
       </div>
 
       <form

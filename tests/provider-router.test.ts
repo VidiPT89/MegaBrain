@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { resolveProvider, resolveProviders } from "../src/router/provider-router.js";
+import { resolveProviders } from "../src/router/provider-router.js";
 
 const ENV_KEYS = [
   "MEGABRAIN_LOCAL_BASE_URL",
@@ -31,7 +31,7 @@ afterEach(() => {
 
 describe("provider-router", () => {
   it("routes the local tier to Ollama by default, no key required", () => {
-    const target = resolveProvider("local");
+    const target = resolveProviders("local")[0];
     expect(target.provider).toBe("ollama");
     expect(target.baseUrl).toBe("http://localhost:11434");
   });
@@ -39,26 +39,26 @@ describe("provider-router", () => {
   it("prefers Groq over Gemini for the mid tier when both are configured", () => {
     process.env.MEGABRAIN_GROQ_API_KEY = "groq-key";
     process.env.MEGABRAIN_GEMINI_API_KEY = "gemini-key";
-    const target = resolveProvider("mid");
+    const target = resolveProviders("mid")[0];
     expect(target.provider).toBe("groq");
   });
 
   it("falls back to Gemini for the mid tier when Groq isn't configured", () => {
     process.env.MEGABRAIN_GEMINI_API_KEY = "gemini-key";
-    const target = resolveProvider("mid");
+    const target = resolveProviders("mid")[0];
     expect(target.provider).toBe("gemini");
     expect(target.model).toBe("gemini-3.8-flash");
   });
 
   it("falls back to the premium provider for the mid tier when nothing free is configured", () => {
     process.env.OPENAI_API_KEY = "sk-test";
-    const target = resolveProvider("mid");
+    const target = resolveProviders("mid")[0];
     expect(target.provider).toBe("openai");
   });
 
   it("routes the premium tier to OpenAI using OPENAI_API_KEY", () => {
     process.env.OPENAI_API_KEY = "sk-test";
-    const target = resolveProvider("premium");
+    const target = resolveProviders("premium")[0];
     expect(target.provider).toBe("openai");
     expect(target.apiKey).toBe("sk-test");
   });
