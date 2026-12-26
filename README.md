@@ -10,6 +10,8 @@
 
 **Hosted version:** a multi-tenant web app (sign in with GitHub, bring your own key) runs at [megabrain.ividi.dev](https://megabrain.ividi.dev). The code lives in [`web/`](web/), see [web/README.md](web/README.md) to run or deploy it.
 
+**iPhone and iPad app:** a native SwiftUI app in [`ios/`](ios/) brings the same routing, cache and savings to your phone, with Apple's on-device model as the free tier. No account and no server ([privacy policy](ios/PRIVACY.md)).
+
 ![MegaBrain dashboard](docs/dashboard.jpg)
 
 Point an OpenAI or Anthropic SDK's `base_url` at MegaBrain instead of the real provider, no other code change. A request identical to an earlier one is answered from the cache. On `/v1/chat/completions`, anything else is classified into a cost tier and sent to the cheapest provider that can serve it: a local Ollama model, a free tier (Groq, Gemini), or a paid one. If that provider is down or refuses the request, the next one takes over. A live dashboard shows what that saved.
@@ -55,6 +57,7 @@ MegaBrain/
 │   ├── cli.ts
 │   └── index.ts
 ├── web/                  # Hosted multi-tenant version (Next.js on Vercel, Postgres on Neon)
+├── ios/                  # Native iPhone and iPad app (SwiftUI)
 ├── docs/
 ├── tests/
 ├── LICENSE

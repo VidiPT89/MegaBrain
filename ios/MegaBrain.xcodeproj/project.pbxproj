@@ -1,0 +1,594 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0032DFB0DD9C759F33E64DAC /* Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6239CBCDD5F0313263841A8D /* Design.swift */; };
+		15CCBF4104E5ED4D232EA11E /* CompareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81A26C34FA715C027236F482 /* CompareView.swift */; };
+		1E8638551C479B1080F1025A /* Prices.swift in Sources */ = {isa = PBXBuildFile; fileRef = E54E53492186935555CA7D6D /* Prices.swift */; };
+		2342BC45CD539C9397D15C43 /* MegaBrainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AC9B229FDB7BE4AC99C91DB /* MegaBrainTests.swift */; };
+		2948E62C72F7AD6B1008F649 /* DeviceModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E46CCBF2382799362614F3C /* DeviceModel.swift */; };
+		2D06E2B836DE978DF1329AF9 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F83D268386F2757DD99A45FB /* HistoryView.swift */; };
+		35E9DA5900A84143920F5FF7 /* MegaBrainUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C5DDE7CC396CE8E63CE664E /* MegaBrainUITests.swift */; };
+		686B402C720CE0BC95887EBA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AD928BEE81997D0DEC6C519E /* Assets.xcassets */; };
+		6B57F85486A2CBD7AA0A8D8A /* SavingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB54838F1D7E3ED08B0B3FEB /* SavingsView.swift */; };
+		727248E3DA7F8B495F3B2AB3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7F8F0913F20A0BCD2FB90A96 /* PrivacyInfo.xcprivacy */; };
+		97C39D4332BFD38A483CCCCD /* Storage.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAE47C876A4A2BDD2772A843 /* Storage.swift */; };
+		B9C3646FBFF35B4473D28209 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE0F54447D14669AE0BE93CC /* AppModel.swift */; };
+		BAA76E0CE1FD020F4402965A /* MegaBrainApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9ECD1C9631034E3265CF84FE /* MegaBrainApp.swift */; };
+		C87EECEEA044BA778857A601 /* Examples.swift in Sources */ = {isa = PBXBuildFile; fileRef = 317D773FFD1D63C646D8F11A /* Examples.swift */; };
+		CDAF34BA1155649C75C74D43 /* CloudClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF9A8F4A1210A19DEB2065DD /* CloudClient.swift */; };
+		CE8AC06C25EC665E31D4712B /* AskView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F2A7B962F419801D43E978 /* AskView.swift */; };
+		E49EAAB2FC8A9BE8DA0BFAD1 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E9B7FB164AA88709939BEBE /* SettingsView.swift */; };
+		E8B9B3DBFD765F1F80BD8829 /* Routing.swift in Sources */ = {isa = PBXBuildFile; fileRef = D024C407E097BDBECF3958A8 /* Routing.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		802114CCBBC52264CB467F68 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0B5BD69CF9695FCF3167BD6F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EB4533BA450048FD82BB4F3C;
+			remoteInfo = MegaBrain;
+		};
+		997819A10E10B64267A22340 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0B5BD69CF9695FCF3167BD6F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EB4533BA450048FD82BB4F3C;
+			remoteInfo = MegaBrain;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0E9B7FB164AA88709939BEBE /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		1AC9B229FDB7BE4AC99C91DB /* MegaBrainTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MegaBrainTests.swift; sourceTree = "<group>"; };
+		2C5DDE7CC396CE8E63CE664E /* MegaBrainUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MegaBrainUITests.swift; sourceTree = "<group>"; };
+		317D773FFD1D63C646D8F11A /* Examples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Examples.swift; sourceTree = "<group>"; };
+		6239CBCDD5F0313263841A8D /* Design.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Design.swift; sourceTree = "<group>"; };
+		7F8F0913F20A0BCD2FB90A96 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		81A26C34FA715C027236F482 /* CompareView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompareView.swift; sourceTree = "<group>"; };
+		9E46CCBF2382799362614F3C /* DeviceModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceModel.swift; sourceTree = "<group>"; };
+		9ECD1C9631034E3265CF84FE /* MegaBrainApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MegaBrainApp.swift; sourceTree = "<group>"; };
+		AD928BEE81997D0DEC6C519E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		C9006322A6B60173AEA717A6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		CE8E6C0A9C6DFEE2896F3BAF /* MegaBrainUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MegaBrainUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D024C407E097BDBECF3958A8 /* Routing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Routing.swift; sourceTree = "<group>"; };
+		D9B01A48C2C09BBE7B9DE9F2 /* MegaBrain.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MegaBrain.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D9F2A7B962F419801D43E978 /* AskView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskView.swift; sourceTree = "<group>"; };
+		DAE47C876A4A2BDD2772A843 /* Storage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Storage.swift; sourceTree = "<group>"; };
+		E54E53492186935555CA7D6D /* Prices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Prices.swift; sourceTree = "<group>"; };
+		EB54838F1D7E3ED08B0B3FEB /* SavingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavingsView.swift; sourceTree = "<group>"; };
+		EDEDA1D7307ACADAF1C22CC2 /* MegaBrainTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MegaBrainTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		EE0F54447D14669AE0BE93CC /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		F83D268386F2757DD99A45FB /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
+		FF9A8F4A1210A19DEB2065DD /* CloudClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudClient.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		3105CA8DD781AFBCD72D81FF /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				AD928BEE81997D0DEC6C519E /* Assets.xcassets */,
+				7F8F0913F20A0BCD2FB90A96 /* PrivacyInfo.xcprivacy */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		3F02E9AFFC618F5CCB378F8E /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				1AC9B229FDB7BE4AC99C91DB /* MegaBrainTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		405B05A09D73284E404972DC /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				EE0F54447D14669AE0BE93CC /* AppModel.swift */,
+				FF9A8F4A1210A19DEB2065DD /* CloudClient.swift */,
+				9E46CCBF2382799362614F3C /* DeviceModel.swift */,
+				317D773FFD1D63C646D8F11A /* Examples.swift */,
+				E54E53492186935555CA7D6D /* Prices.swift */,
+				D024C407E097BDBECF3958A8 /* Routing.swift */,
+				DAE47C876A4A2BDD2772A843 /* Storage.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		57A73CD12B5D41EA48AA7E9A = {
+			isa = PBXGroup;
+			children = (
+				8B780DFBC024B04470277F25 /* MegaBrain */,
+				3F02E9AFFC618F5CCB378F8E /* Tests */,
+				671D952298D8DCD2B961EDE9 /* UITests */,
+				96ACBAF5F683D1261A9DFDBA /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		671D952298D8DCD2B961EDE9 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				2C5DDE7CC396CE8E63CE664E /* MegaBrainUITests.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		86BAE584284F7B3F2343E094 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				D9F2A7B962F419801D43E978 /* AskView.swift */,
+				81A26C34FA715C027236F482 /* CompareView.swift */,
+				6239CBCDD5F0313263841A8D /* Design.swift */,
+				F83D268386F2757DD99A45FB /* HistoryView.swift */,
+				EB54838F1D7E3ED08B0B3FEB /* SavingsView.swift */,
+				0E9B7FB164AA88709939BEBE /* SettingsView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		8B780DFBC024B04470277F25 /* MegaBrain */ = {
+			isa = PBXGroup;
+			children = (
+				C9006322A6B60173AEA717A6 /* Info.plist */,
+				9ECD1C9631034E3265CF84FE /* MegaBrainApp.swift */,
+				405B05A09D73284E404972DC /* Core */,
+				3105CA8DD781AFBCD72D81FF /* Resources */,
+				86BAE584284F7B3F2343E094 /* Views */,
+			);
+			path = MegaBrain;
+			sourceTree = "<group>";
+		};
+		96ACBAF5F683D1261A9DFDBA /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D9B01A48C2C09BBE7B9DE9F2 /* MegaBrain.app */,
+				EDEDA1D7307ACADAF1C22CC2 /* MegaBrainTests.xctest */,
+				CE8E6C0A9C6DFEE2896F3BAF /* MegaBrainUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2EAE60FCCA5523096BD17662 /* MegaBrainTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C4A31B1EA9528EAB681BEE37 /* Build configuration list for PBXNativeTarget "MegaBrainTests" */;
+			buildPhases = (
+				E024008D14674E5C38B4F206 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				00D92C24251DA9C64D8A3BB8 /* PBXTargetDependency */,
+			);
+			name = MegaBrainTests;
+			packageProductDependencies = (
+			);
+			productName = MegaBrainTests;
+			productReference = EDEDA1D7307ACADAF1C22CC2 /* MegaBrainTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		DBC2824A4DFC2C890F8CB350 /* MegaBrainUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0512FEC6C42E7D8B88E2E6A /* Build configuration list for PBXNativeTarget "MegaBrainUITests" */;
+			buildPhases = (
+				ABD23D316AA6C95E82950CBF /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				991022B805329CC2D3D29566 /* PBXTargetDependency */,
+			);
+			name = MegaBrainUITests;
+			packageProductDependencies = (
+			);
+			productName = MegaBrainUITests;
+			productReference = CE8E6C0A9C6DFEE2896F3BAF /* MegaBrainUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		EB4533BA450048FD82BB4F3C /* MegaBrain */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 235227C57F6858448B2FADAE /* Build configuration list for PBXNativeTarget "MegaBrain" */;
+			buildPhases = (
+				058977CF9D4F9B41EDDBEDBC /* Sources */,
+				8D058B088EDEA11F56AE7815 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MegaBrain;
+			packageProductDependencies = (
+			);
+			productName = MegaBrain;
+			productReference = D9B01A48C2C09BBE7B9DE9F2 /* MegaBrain.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		0B5BD69CF9695FCF3167BD6F /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					2EAE60FCCA5523096BD17662 = {
+						DevelopmentTeam = S769436W24;
+						ProvisioningStyle = Automatic;
+					};
+					DBC2824A4DFC2C890F8CB350 = {
+						DevelopmentTeam = S769436W24;
+						ProvisioningStyle = Automatic;
+						TestTargetID = EB4533BA450048FD82BB4F3C;
+					};
+					EB4533BA450048FD82BB4F3C = {
+						DevelopmentTeam = S769436W24;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = C514AABDD3599FDBDB6A16B2 /* Build configuration list for PBXProject "MegaBrain" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 57A73CD12B5D41EA48AA7E9A;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 96ACBAF5F683D1261A9DFDBA /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				EB4533BA450048FD82BB4F3C /* MegaBrain */,
+				2EAE60FCCA5523096BD17662 /* MegaBrainTests */,
+				DBC2824A4DFC2C890F8CB350 /* MegaBrainUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		8D058B088EDEA11F56AE7815 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				686B402C720CE0BC95887EBA /* Assets.xcassets in Resources */,
+				727248E3DA7F8B495F3B2AB3 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		058977CF9D4F9B41EDDBEDBC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B9C3646FBFF35B4473D28209 /* AppModel.swift in Sources */,
+				CE8AC06C25EC665E31D4712B /* AskView.swift in Sources */,
+				CDAF34BA1155649C75C74D43 /* CloudClient.swift in Sources */,
+				15CCBF4104E5ED4D232EA11E /* CompareView.swift in Sources */,
+				0032DFB0DD9C759F33E64DAC /* Design.swift in Sources */,
+				2948E62C72F7AD6B1008F649 /* DeviceModel.swift in Sources */,
+				C87EECEEA044BA778857A601 /* Examples.swift in Sources */,
+				2D06E2B836DE978DF1329AF9 /* HistoryView.swift in Sources */,
+				BAA76E0CE1FD020F4402965A /* MegaBrainApp.swift in Sources */,
+				1E8638551C479B1080F1025A /* Prices.swift in Sources */,
+				E8B9B3DBFD765F1F80BD8829 /* Routing.swift in Sources */,
+				6B57F85486A2CBD7AA0A8D8A /* SavingsView.swift in Sources */,
+				E49EAAB2FC8A9BE8DA0BFAD1 /* SettingsView.swift in Sources */,
+				97C39D4332BFD38A483CCCCD /* Storage.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		ABD23D316AA6C95E82950CBF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				35E9DA5900A84143920F5FF7 /* MegaBrainUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E024008D14674E5C38B4F206 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2342BC45CD539C9397D15C43 /* MegaBrainTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		00D92C24251DA9C64D8A3BB8 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EB4533BA450048FD82BB4F3C /* MegaBrain */;
+			targetProxy = 802114CCBBC52264CB467F68 /* PBXContainerItemProxy */;
+		};
+		991022B805329CC2D3D29566 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EB4533BA450048FD82BB4F3C /* MegaBrain */;
+			targetProxy = 997819A10E10B64267A22340 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		1B4301D2F38A00AC901C41AA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = MegaBrain/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ividi.megabrain;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		588EB1EC4057549AC578B8E9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = MegaBrain/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ividi.megabrain;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		66CF61EBE5EF8AB4F4D0852B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = S769436W24;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		70ACE538925BA491FABE1808 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ividi.megabrain.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MegaBrain.app/MegaBrain";
+			};
+			name = Release;
+		};
+		8EDEEFF29FCD9B968CD4F1F7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ividi.megabrain.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = MegaBrain;
+			};
+			name = Release;
+		};
+		AA40A908E5EDCAC32FB434DD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = S769436W24;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		AEE41FA18363B6506BB6EB4D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ividi.megabrain.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MegaBrain.app/MegaBrain";
+			};
+			name = Debug;
+		};
+		BB769CCEFE3A274A6E2A3D45 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ividi.megabrain.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = MegaBrain;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		235227C57F6858448B2FADAE /* Build configuration list for PBXNativeTarget "MegaBrain" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				588EB1EC4057549AC578B8E9 /* Debug */,
+				1B4301D2F38A00AC901C41AA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C0512FEC6C42E7D8B88E2E6A /* Build configuration list for PBXNativeTarget "MegaBrainUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BB769CCEFE3A274A6E2A3D45 /* Debug */,
+				8EDEEFF29FCD9B968CD4F1F7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C4A31B1EA9528EAB681BEE37 /* Build configuration list for PBXNativeTarget "MegaBrainTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AEE41FA18363B6506BB6EB4D /* Debug */,
+				70ACE538925BA491FABE1808 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C514AABDD3599FDBDB6A16B2 /* Build configuration list for PBXProject "MegaBrain" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA40A908E5EDCAC32FB434DD /* Debug */,
+				66CF61EBE5EF8AB4F4D0852B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 0B5BD69CF9695FCF3167BD6F /* Project object */;
+}
