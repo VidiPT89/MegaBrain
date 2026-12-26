@@ -1,6 +1,6 @@
 # MegaBrain: hosted app
 
-Multi-tenant version of MegaBrain: sign in with GitHub, add your own Gemini, Groq, OpenAI or Anthropic key, and get a hosted drop-in proxy plus a live savings dashboard. Gemini and Groq both have a free tier with no credit card required. Provider keys and cached answers are encrypted at rest, prompts are never stored, and everything is isolated by account. Personal tokens, streaming, a per-user rate limit, request history and a "Try it" console are built in. Next.js on Vercel, Postgres on Neon.
+Multi-tenant version of MegaBrain: sign in with GitHub, add your own Gemini, Groq, OpenAI or Anthropic key, and get a hosted drop-in proxy plus a live savings dashboard. Gemini and Groq both have a free tier with no credit card required. Provider keys and cached answers are encrypted at rest, prompts are never stored, and everything is isolated by account. Personal tokens, streaming, a per-user rate limit, request history and a streaming playground are built in. The interface is in English and Portuguese, with light and dark themes. Next.js on Vercel, Postgres on Neon.
 
 ## Local setup
 
@@ -41,6 +41,18 @@ export ANTHROPIC_AUTH_TOKEN=mb_...
 ```
 
 A specific model always goes to its own provider. The model `auto` picks the cheapest capable provider you have a key for, and moves to the next one if it fails.
+
+## Screens
+
+| Path | What it does |
+|---|---|
+| `/dashboard` | Savings, requests per day and how they were answered |
+| `/playground` | Streaming chat that shows who answered, how fast, and whether it came from the cache |
+| `/activity` | Searchable history of the last 200 requests |
+| `/connect` | Personal tokens and ready-to-paste code |
+| `/settings` | Provider keys, theme, language, cache and account |
+
+Press ⌘K or Ctrl+K anywhere to jump to a page or action.
 
 ## Endpoints
 

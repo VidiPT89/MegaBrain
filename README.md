@@ -20,7 +20,7 @@ Point an OpenAI or Anthropic SDK's `base_url` at MegaBrain instead of the real p
 - ⚡ Native Anthropic prompt caching: tags the system prompt and the end of the previous turn with `cache_control`, unless the client already manages its own breakpoints
 - 📊 Live dashboard: estimated dollars and tokens saved, cache hit rate, tier and provider distribution
 - 🔒 Local by default: listens on `127.0.0.1` only and refuses requests from other websites
-- 🌗 PT / EN and dark / light toggles, remembered per browser
+- 🌗 English / Portuguese and system / light / dark theme, in Settings
 - 💻 CLI standalone mode: `ask`, `remember`, `stats`, `cache clear` without running a server
 - 🆓 Works fully offline and free against a local Ollama instance, no API key needed
 
@@ -35,7 +35,7 @@ Point an OpenAI or Anthropic SDK's `base_url` at MegaBrain instead of the real p
 | Runtime | Node.js, plain `node:http`, no framework dependency |
 | Language | TypeScript |
 | Cache | SHA-256 of the canonical request; optional similarity matching with Ollama embeddings |
-| Dashboard | Vanilla HTML/CSS/JS, animated stats, PT/EN and dark/light toggles |
+| Dashboard | Vanilla HTML/CSS/JS, no external requests |
 | Tests | Vitest, including the real HTTP server against a fake provider |
 
 ## 🏗️ Architecture

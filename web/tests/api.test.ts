@@ -35,6 +35,7 @@ let respond: (call: Call, n: number) => Response | Promise<Response>;
 
 const req = (body?: unknown, headers: Record<string, string> = {}, method = "POST") =>
   new Request("http://test/", { method, headers, body: typeof body === "string" ? body : JSON.stringify(body) });
+const get = (query = "") => new Request(`http://test/${query}`);
 const settle = async () => {
   await Promise.all(pending);
   pending = [];
@@ -105,8 +106,8 @@ it("requires a session or a valid token everywhere", async () => {
     await messagesRoute.POST(req({})),
     await countRoute.POST(req({})),
     await statsRoute.GET(),
-    await seriesRoute.GET(),
-    await requestsRoute.GET(),
+    await seriesRoute.GET(get()),
+    await requestsRoute.GET(get()),
     await keyRoute.GET(),
     await keyRoute.POST(req({})),
     await keyRoute.DELETE(req({})),
@@ -174,7 +175,7 @@ it("caches only identical requests, per user, encrypted and without the prompt",
   const total = await stats();
   expect(total).toMatchObject({ totalRequests: 3, cacheHits: 1, tokensSavedEstimate: 15, tierCounts: { local: 2 } });
   expect(total.costSavedUsd).toBeCloseTo(70 / 1e6, 10);
-  const { points } = await (await seriesRoute.GET()).json();
+  const { points } = await (await seriesRoute.GET(get())).json();
   expect(points).toHaveLength(14);
   expect(points.at(-1)).toMatchObject({ requests: 3, cacheHits: 1, tokensSaved: 15 });
 
@@ -282,7 +283,7 @@ it("records Anthropic prompt-cache tokens", async () => {
   await saveKey("anthropic");
   await send(messagesRoute, { model: "claude-sonnet-5-6", max_tokens: 9, messages: [{ role: "user", content: "olá" }] });
   expect((await stats()).providerCacheReadTokens).toBe(90);
-  expect((await (await requestsRoute.GET()).json()).requests[0]).toMatchObject({ provider: "anthropic", tokens_estimate: 105 });
+  expect((await (await requestsRoute.GET(get())).json()).requests[0]).toMatchObject({ provider: "anthropic", tokens_estimate: 105 });
 });
 
 it("validates keys, never returns them, and deletes them", async () => {
@@ -324,4 +325,12 @@ it("removes request records older than 90 days, only for that user", async () =>
   await chat("olá");
   const count = async (user: string) => (await pg.query("SELECT 1 FROM request_log WHERE user_id = $1", [user])).rows.length;
   expect([await count("u1"), await count("u2")]).toEqual([2, 2]);
+});
+
+it("limits the history and the chart period to sane values", async () => {
+  await pg.exec("INSERT INTO request_log (user_id, endpoint, provider, cache_hit) SELECT 'u1', 'x', 'x', false FROM generate_series(1, 60)");
+  const requests = async (q: string) => (await (await requestsRoute.GET(get(q))).json()).requests.length;
+  expect([await requests("?limit=6"), await requests("?limit=9999"), await requests("?limit=-1"), await requests("")]).toEqual([6, 60, 50, 50]);
+  const days = async (q: string) => (await (await seriesRoute.GET(get(q))).json()).points.length;
+  expect([await days("?days=30"), await days("?days=9999"), await days("?days=x")]).toEqual([30, 90, 14]);
 });

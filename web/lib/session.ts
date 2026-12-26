@@ -39,3 +39,9 @@ export async function readJson<T>(req: Request): Promise<Partial<T>> {
     return {};
   }
 }
+
+/** Parâmetro inteiro do URL entre 1 e `max`; em falta ou inválido, usa `fallback`. */
+export function intParam(req: Request, name: string, fallback: number, max: number): number {
+  const value = Number(new URL(req.url).searchParams.get(name));
+  return Number.isInteger(value) && value > 0 ? Math.min(value, max) : fallback;
+}

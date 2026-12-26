@@ -53,7 +53,7 @@ export interface RequestRow {
   created_at: string;
 }
 
-export async function listRecentRequests(userId: string, limit = 50): Promise<RequestRow[]> {
+export async function listRecentRequests(userId: string, limit: number): Promise<RequestRow[]> {
   return (await sql()`
     SELECT id::text, endpoint, provider, model, tier, cache_hit, tokens_estimate, created_at
     FROM request_log
@@ -71,7 +71,7 @@ export interface DailyPoint {
 }
 
 /** Agrega os pedidos dos últimos N dias (UTC), um ponto por dia, para o gráfico do dashboard. */
-export async function getDailyStats(userId: string, days = 14): Promise<DailyPoint[]> {
+export async function getDailyStats(userId: string, days: number): Promise<DailyPoint[]> {
   const rows = (await sql()`
     SELECT
       to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS day,
