@@ -1,3 +1,4 @@
+import { signOut } from "next-auth/react";
 import { useCallback, useEffect, useState } from "react";
 
 type Result<T> = { data: T; error?: undefined } | { data?: undefined; error: string };
@@ -9,6 +10,8 @@ export async function call<T = unknown>(path: string, method: "GET" | "POST" | "
       headers: { "Content-Type": "application/json" },
       body: body && JSON.stringify(body),
     });
+    // A sessão acabou, ou a conta foi apagada noutro browser: limpa o cookie e volta ao início.
+    if (res.status === 401) await signOut({ redirectTo: "/" });
     const data = await res.json();
     if (res.ok) return { data };
     return { error: typeof data.error === "string" ? data.error : (data.error?.message ?? `HTTP ${res.status}`) };
